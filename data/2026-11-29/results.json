@@ -1,0 +1,238 @@
+{
+  "date": "2026-11-29",
+  "generated_at": "2026-11-29T16:40:10.790962",
+  "results": [
+    {
+      "league": "MLS",
+      "home_team": "Los Angeles",
+      "away_team": "St. Louis City",
+      "kickoff": "2026-11-29T01:30:00+00:00",
+      "home_goals": 4,
+      "away_goals": 1
+    },
+    {
+      "league": "Sweden Allsvenskan",
+      "home_team": "Elfsborg",
+      "away_team": "GAIS",
+      "kickoff": "2026-11-29T14:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 1
+    },
+    {
+      "league": "La Liga",
+      "home_team": "Valencia",
+      "away_team": "Osasuna",
+      "kickoff": "2026-11-29T13:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 1
+    },
+    {
+      "league": "Eredivisie",
+      "home_team": "Den Haag",
+      "away_team": "Utrecht",
+      "kickoff": "2026-11-29T11:15:00+00:00",
+      "home_goals": 3,
+      "away_goals": 4
+    },
+    {
+      "league": "Denmark Superliga",
+      "home_team": "Lyngby",
+      "away_team": "Viborg",
+      "kickoff": "2026-11-29T13:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 4
+    },
+    {
+      "league": "Sweden Allsvenskan",
+      "home_team": "Göteborg",
+      "away_team": "Sirius",
+      "kickoff": "2026-11-29T14:00:00+00:00",
+      "home_goals": 0,
+      "away_goals": 1
+    },
+    {
+      "league": "Premier League",
+      "home_team": "Brighton",
+      "away_team": "Newcastle",
+      "kickoff": "2026-11-29T14:05:00+00:00",
+      "home_goals": 0,
+      "away_goals": 1
+    },
+    {
+      "league": "Sweden Allsvenskan",
+      "home_team": "Halmstad",
+      "away_team": "Mjällby",
+      "kickoff": "2026-11-29T14:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 1
+    },
+    {
+      "league": "Norway Eliteserien",
+      "home_team": "Fredrikstad",
+      "away_team": "Aalesund",
+      "kickoff": "2026-11-29T13:30:00+00:00",
+      "home_goals": 4,
+      "away_goals": 3
+    },
+    {
+      "league": "Sweden Allsvenskan",
+      "home_team": "Västerås",
+      "away_team": "Hammarby",
+      "kickoff": "2026-11-29T14:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 0
+    },
+    {
+      "league": "Sweden Allsvenskan",
+      "home_team": "Degerfors",
+      "away_team": "Örgryte",
+      "kickoff": "2026-11-29T14:00:00+00:00",
+      "home_goals": 0,
+      "away_goals": 2
+    },
+    {
+      "league": "Denmark Superliga",
+      "home_team": "Randers",
+      "away_team": "Horsens",
+      "kickoff": "2026-11-29T13:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 0
+    },
+    {
+      "league": "Bundesliga",
+      "home_team": "Freiburg",
+      "away_team": "RB Leipzig",
+      "kickoff": "2026-11-29T14:30:00+00:00",
+      "home_goals": 2,
+      "away_goals": 2
+    },
+    {
+      "league": "Serie A",
+      "home_team": "Udinese",
+      "away_team": "Fiorentina",
+      "kickoff": "2026-11-29T11:30:00+00:00",
+      "home_goals": 1,
+      "away_goals": 0
+    },
+    {
+      "league": "Serie A",
+      "home_team": "Sassuolo",
+      "away_team": "Napoli",
+      "kickoff": "2026-11-29T14:00:00+00:00",
+      "home_goals": 0,
+      "away_goals": 0
+    },
+    {
+      "league": "Premier League",
+      "home_team": "Sunderland",
+      "away_team": "Tottenham",
+      "kickoff": "2026-11-29T14:05:00+00:00",
+      "home_goals": 0,
+      "away_goals": 2
+    },
+    {
+      "league": "Brazil Serie A",
+      "home_team": "Botafogo",
+      "away_team": "Bahia",
+      "kickoff": "2026-11-29T00:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 2
+    },
+    {
+      "league": "MLS",
+      "home_team": "Portland",
+      "away_team": "Dallas",
+      "kickoff": "2026-11-29T03:45:00+00:00",
+      "home_goals": 2,
+      "away_goals": 2
+    },
+    {
+      "league": "Sweden Allsvenskan",
+      "home_team": "Malmö",
+      "away_team": "Brommapojkarna",
+      "kickoff": "2026-11-29T14:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 1
+    },
+    {
+      "league": "Ligue 1",
+      "home_team": "Auxerre",
+      "away_team": "Marseille",
+      "kickoff": "2026-11-29T14:00:00+00:00",
+      "home_goals": 0,
+      "away_goals": 2
+    },
+    {
+      "league": "Sweden Allsvenskan",
+      "home_team": "Djurgården",
+      "away_team": "Häcken",
+      "kickoff": "2026-11-29T14:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 0
+    },
+    {
+      "league": "Eredivisie",
+      "home_team": "Feyenoord",
+      "away_team": "Ajax",
+      "kickoff": "2026-11-29T13:30:00+00:00",
+      "home_goals": 1,
+      "away_goals": 1
+    },
+    {
+      "league": "Premier League",
+      "home_team": "Everton",
+      "away_team": "Liverpool",
+      "kickoff": "2026-11-29T12:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 1
+    },
+    {
+      "league": "Eredivisie",
+      "home_team": "Fortune S.",
+      "away_team": "Heerenveen",
+      "kickoff": "2026-11-29T13:30:00+00:00",
+      "home_goals": 1,
+      "away_goals": 2
+    },
+    {
+      "league": "Premier League",
+      "home_team": "Crystal Palace",
+      "away_team": "Hull City",
+      "kickoff": "2026-11-29T14:05:00+00:00",
+      "home_goals": 2,
+      "away_goals": 3
+    },
+    {
+      "league": "Premier League",
+      "home_team": "Fulham",
+      "away_team": "Bournemouth",
+      "kickoff": "2026-11-29T14:05:00+00:00",
+      "home_goals": 1,
+      "away_goals": 2
+    },
+    {
+      "league": "Ukraine Premier League",
+      "home_team": "Kryvbas",
+      "away_team": "Veres",
+      "kickoff": "2026-11-29T11:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 0
+    },
+    {
+      "league": "Sweden Allsvenskan",
+      "home_team": "Kalmar",
+      "away_team": "AIK",
+      "kickoff": "2026-11-29T14:00:00+00:00",
+      "home_goals": 5,
+      "away_goals": 0
+    },
+    {
+      "league": "Ukraine Premier League",
+      "home_team": "Epitsentr",
+      "away_team": "LNZ",
+      "kickoff": "2026-11-29T11:00:00+00:00",
+      "home_goals": 0,
+      "away_goals": 2
+    }
+  ]
+}

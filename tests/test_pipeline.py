@@ -66,6 +66,50 @@ def test_run_daily_skip_betclic_never_calls_the_betclic_scraper(tmp_path, monkey
     assert games[0].odds is None
 
 
+def test_run_daily_skip_betclic_never_overwrites_an_already_matched_day(tmp_path, monkeypatch):
+    # Real incident (2026-11-28): a local run that morning matched
+    # 26/35 fixtures to real Betclic odds; a --skip-betclic Actions run
+    # later that SAME day silently overwrote it with its own
+    # intentionally odds-less 0/27 snapshot. skip_betclic must refuse
+    # to touch a day that already has at least one real match.
+    from tipsxgs.models import Fixture as F, MatchedGame, OddsOffer, Prediction as P
+    from tipsxgs.storage import save_day
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "config.yaml").write_text("xgscore: {}\nbetclic: {}\n", encoding="utf-8")
+    cfg = load_config(tmp_path / "config.yaml")
+    day = date(2026, 11, 28)
+
+    fixture = F(
+        slug="a-b",
+        league="test-league",
+        home_team="Team A",
+        away_team="Team B",
+        kickoff=datetime(2026, 11, 28, 18, 0),
+        preview_url="https://xgscore.io/test-league/a-b/preview",
+    )
+    offer = OddsOffer(bookmaker="betclic", home_team="Team A", away_team="Team B", kickoff=fixture.kickoff)
+    already_matched = MatchedGame(
+        fixture=fixture,
+        prediction=P(fixture_id=fixture.id, markets={"1x2": {"home": 0.6}}),
+        odds=offer,
+        match_confidence=97.0,
+    )
+    save_day(day, [already_matched], cfg.data_dir)
+
+    calls = []
+    monkeypatch.setattr("tipsxgs.pipeline.scrape_today_fixtures", lambda cfg: (calls.append(1) or []))
+    monkeypatch.setattr("tipsxgs.pipeline.scrape_previews", lambda cfg, fixtures: (calls.append(1) or {}))
+    monkeypatch.setattr("tipsxgs.pipeline.scrape_today_odds", lambda *a, **kw: (calls.append(1) or []))
+
+    games = run_daily(cfg, day, skip_betclic=True)
+
+    assert calls == []  # nothing was even scraped -- the existing save was returned untouched
+    assert len(games) == 1
+    assert games[0].odds is not None
+    assert games[0].fixture.id == fixture.id
+
+
 def test_count_with_data_ignores_empty_previews():
     # Real bug: scrape_preview() returns an *empty* Prediction (not an
     # exception) when a page's extraction found nothing, so

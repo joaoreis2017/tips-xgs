@@ -13,7 +13,7 @@ from .markets import market_family
 from .matching import match_fixtures_to_odds
 from .models import MatchedGame
 from .report import render_dashboard, render_index, render_real_report
-from .storage import save_day
+from .storage import load_day, save_day
 from .valuebets import compute_all
 from .xgscore.fixtures import filter_today, scrape_today_fixtures
 from .xgscore.preview import scrape_previews
@@ -105,6 +105,30 @@ def run_daily(cfg: AppConfig, day: date | None = None, skip_betclic: bool = Fals
     """
     today = day or datetime.now().date()
     logger.info("=== tipsxgs daily run for %s ===", today)
+
+    # Real incident (2026-11-28): a local run that morning matched
+    # 26/35 fixtures to real Betclic odds; a scheduled/dispatched
+    # --skip-betclic Actions run later that SAME day then silently
+    # overwrote it with its own intentionally odds-less 0/27 snapshot --
+    # exactly the race daily.yml's own history already warned about,
+    # just reproduced through skip_betclic instead of a blocked scrape.
+    # skip_betclic promises "no odds attempted", not "safe to overwrite
+    # whatever's already there" -- so refuse to touch today's save at
+    # all when it already has at least one real match, rather than
+    # downgrading a better local run.
+    if skip_betclic:
+        existing = load_day(today, cfg.data_dir)
+        existing_matched = sum(1 for g in existing if g.odds is not None)
+        if existing_matched > 0:
+            logger.info(
+                "Skipping this run entirely: %s already has %d/%d fixture(s) matched to a real Betclic "
+                "offer (presumably from an earlier local run) -- skip_betclic=True must never overwrite "
+                "that with an intentionally odds-less snapshot.",
+                today.isoformat(),
+                existing_matched,
+                len(existing),
+            )
+            return existing
 
     logger.info("Scraping xGScore fixtures...")
     fixtures = scrape_today_fixtures(cfg)

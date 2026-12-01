@@ -1,6 +1,6 @@
 {
   "date": "2026-12-01",
-  "generated_at": "2026-12-01T19:04:13.233939",
+  "generated_at": "2026-12-01T19:25:02.768662",
   "games": [
     {
       "fixture": {
@@ -205,7 +205,7 @@
           }
         },
         "extra_stats": {},
-        "scraped_at": "2026-12-01T19:00:32.185519+00:00"
+        "scraped_at": "2026-12-01T19:21:22.190887+00:00"
       },
       "odds": {
         "bookmaker": "betclic",
@@ -287,7 +287,7 @@
           }
         },
         "url": "https://www.betclic.pt/futebol-s1/inglaterra-premier-league-c3/coventry-ipswich-m1287129771573248",
-        "scraped_at": "2026-12-01T19:04:04.011501+00:00"
+        "scraped_at": "2026-12-01T19:24:53.585016+00:00"
       },
       "match_confidence": 100.0,
       "value_bets": [

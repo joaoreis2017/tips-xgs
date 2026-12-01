@@ -103,6 +103,50 @@ def test_calibrate_does_not_scrape_again_once_every_day_already_has_results(tmp_
     assert calls == []  # nothing missing -- never scrapes at all
 
 
+def test_calibrate_retries_a_day_whose_results_dont_cover_every_game_yet(tmp_path, monkeypatch):
+    # Real incident (2026-12-01): a day's results.json captured before
+    # a late kickoff finished used to be permanently treated as "not
+    # missing" (a file exists) and never retried. Now a day with an
+    # existing-but-partial results.json is retried too, and the newly
+    # scraped result is MERGED in rather than overwriting the file (a
+    # later scrape's own window may no longer include the earlier game
+    # at all).
+    cfg_path = _write_minimal_config(tmp_path)
+    day1 = date(2026, 11, 30)
+    data_dir = tmp_path / "data"
+    save_day(
+        day1,
+        [
+            _make_game("a-b", "Team A", "Team B", day1, hour=12),
+            _make_game("c-d", "Team C", "Team D", day1, hour=22),
+        ],
+        data_dir,
+    )
+    from tipsxgs.storage import save_results
+
+    # Only the early (12:00) game's result was captured so far.
+    save_results(
+        day1,
+        [MatchResult(league="L", home_team="Team A", away_team="Team B", kickoff=datetime(2026, 11, 30, 12, 0), home_goals=1, away_goals=0)],
+        data_dir,
+    )
+
+    # This scrape only returns the LATE game -- a "Week" window that no
+    # longer covers the earlier one, same as the real incident.
+    scraped = [
+        MatchResult(league="L", home_team="Team C", away_team="Team D", kickoff=datetime(2026, 11, 30, 22, 0), home_goals=2, away_goals=2),
+    ]
+    monkeypatch.setattr("tipsxgs.cli.scrape_xgscore_results", lambda cfg, day: scraped)
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ["calibrate", "--config", str(cfg_path)])
+
+    assert result.exit_code == 0, result.output
+    results = load_results(day1, data_dir)
+    assert len(results) == 2  # both games, not just the newly scraped one
+    assert {(r.home_team, r.away_team) for r in results} == {("Team A", "Team B"), ("Team C", "Team D")}
+
+
 def test_calibrate_respects_no_scrape_results_flag(tmp_path, monkeypatch):
     cfg_path = _write_minimal_config(tmp_path)
     day1 = date(2026, 11, 18)

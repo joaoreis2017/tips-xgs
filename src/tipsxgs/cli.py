@@ -131,10 +131,40 @@ def calibrate(config_path: str | None, since_str: str | None, scrape_results: bo
             days_with_games.append(day)
 
     missing_days = [d for d in days_with_games if not load_results(d, cfg.data_dir)]
+    # Explicitly requested (2026-12-01): a day whose results.json already
+    # exists but was captured before all of that day's games had
+    # finished (e.g. late kickoffs past the scrape's own time of day --
+    # a real, recurring incident) used to be "missing_days"-excluded
+    # forever once a file existed at all, no matter how partial --
+    # nothing would ever retry it without a human deleting that file by
+    # hand. Now a day also counts as needing another scrape attempt
+    # when its existing results don't yet cover every one of that day's
+    # saved games (by match_games_to_results' own fuzzy pairing) -- see
+    # the merge-instead-of-overwrite handling below, since a later
+    # scrape's own "Week" window may no longer include this day's
+    # earlier games at all.
+    incomplete_days = []
+    for d in days_with_games:
+        if d in missing_days:
+            continue
+        games_d = load_day(d, cfg.data_dir)
+        results_d = load_results(d, cfg.data_dir)
+        paired_d = match_games_to_results(games_d, results_d, min_confidence=cfg.min_match_confidence)
+        if len(paired_d) < len(games_d):
+            incomplete_days.append(d)
+
     if missing_days:
         click.echo(f"{len(missing_days)} day(s) missing results: {', '.join(d.isoformat() for d in missing_days)}")
     else:
-        click.echo("No day is missing results -- nothing to scrape.")
+        click.echo("No day is missing results.")
+    if incomplete_days:
+        click.echo(
+            f"{len(incomplete_days)} day(s) have results but not for every game yet (likely late "
+            f"kickoffs): {', '.join(d.isoformat() for d in incomplete_days)}"
+        )
+    days_needing_scrape = missing_days + incomplete_days
+    if not days_needing_scrape:
+        click.echo("Nothing to scrape.")
 
     # Explicitly requested (2026-11-20): scrape ONCE (not once per
     # missing day, and no longer gated on "the missing day IS literally
@@ -150,8 +180,8 @@ def calibrate(config_path: str | None, since_str: str | None, scrape_results: bo
     # results in one response -- see config.yaml's xgscore.results.
     # click_selector) can backfill every missing day it covers in one
     # scrape, not just a single one.
-    if scrape_results and missing_days:
-        click.echo("Scraping xgscore.results for missing results...")
+    if scrape_results and days_needing_scrape:
+        click.echo("Scraping xgscore.results for missing/incomplete results...")
         scrapeable_day = datetime.now().date() - timedelta(days=1)
         try:
             scraped = scrape_xgscore_results(cfg, scrapeable_day)
@@ -168,14 +198,34 @@ def calibrate(config_path: str | None, since_str: str | None, scrape_results: bo
             click.echo(f"  scraped {len(scraped)} result(s) total, covering: {covered}")
         else:
             click.echo(f"  scraped {len(scraped)} result(s) total, none with a usable kickoff date")
-        saved_days = [day for day in missing_days if day in results_by_date]
+
+        saved_days = [day for day in days_needing_scrape if day in results_by_date]
         for day in saved_days:
-            save_results(day, results_by_date[day], cfg.data_dir)
-        still_missing = [day for day in missing_days if day not in results_by_date]
+            if day in incomplete_days:
+                # MERGE, never overwrite: this scrape's own "Week"-style
+                # window may no longer include this day's earlier
+                # (already-captured) games at all, so blindly replacing
+                # the file would lose them (the exact same kind of data
+                # loss already hit once via a git merge -- see
+                # 2026-12-01's "Restaura resultados do dia 30" fix).
+                # Dedup by (home_team, away_team, kickoff): the same
+                # real match scraped twice must not double-count.
+                existing = load_results(day, cfg.data_dir)
+                seen = {(r.home_team, r.away_team, r.kickoff) for r in existing}
+                merged = list(existing)
+                for r in results_by_date[day]:
+                    key = (r.home_team, r.away_team, r.kickoff)
+                    if key not in seen:
+                        seen.add(key)
+                        merged.append(r)
+                save_results(day, merged, cfg.data_dir)
+            else:
+                save_results(day, results_by_date[day], cfg.data_dir)
+        still_missing = [day for day in days_needing_scrape if day not in results_by_date]
         if saved_days:
-            click.echo(f"  filled in: {', '.join(d.isoformat() for d in saved_days)}")
+            click.echo(f"  filled in/completed: {', '.join(d.isoformat() for d in saved_days)}")
         if still_missing:
-            click.echo(f"  still missing (not covered by this scrape): {', '.join(d.isoformat() for d in still_missing)}")
+            click.echo(f"  still incomplete (not covered by this scrape): {', '.join(d.isoformat() for d in still_missing)}")
 
     paired = []
     for day in days_with_games:

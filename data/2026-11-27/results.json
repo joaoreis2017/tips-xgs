@@ -1,12 +1,84 @@
 {
   "date": "2026-11-27",
-  "generated_at": "2026-11-27T18:10:01.724647",
+  "generated_at": "2026-12-02T05:18:30.793316",
   "results": [
     {
       "league": "Ukraine Premier League",
       "home_team": "Livyi Bereh",
       "away_team": "Kolos",
       "kickoff": "2026-11-27T11:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 0
+    },
+    {
+      "league": "Brazil Serie A",
+      "home_team": "Fluminense",
+      "away_team": "Cruzeiro",
+      "kickoff": "2026-11-27T23:00:00+00:00",
+      "home_goals": 0,
+      "away_goals": 1
+    },
+    {
+      "league": "Premier League",
+      "home_team": "Nott'm Forest",
+      "away_team": "Chelsea",
+      "kickoff": "2026-11-27T20:00:00+00:00",
+      "home_goals": 3,
+      "away_goals": 2
+    },
+    {
+      "league": "Bundesliga",
+      "home_team": "Werder",
+      "away_team": "Borussia M.",
+      "kickoff": "2026-11-27T19:30:00+00:00",
+      "home_goals": 3,
+      "away_goals": 3
+    },
+    {
+      "league": "La Liga",
+      "home_team": "Levante",
+      "away_team": "Racing Santander",
+      "kickoff": "2026-11-27T20:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 3
+    },
+    {
+      "league": "Eredivisie",
+      "home_team": "Groningen",
+      "away_team": "Willem II",
+      "kickoff": "2026-11-27T19:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 1
+    },
+    {
+      "league": "Serie A",
+      "home_team": "Venice",
+      "away_team": "Bologna",
+      "kickoff": "2026-11-27T19:45:00+00:00",
+      "home_goals": 0,
+      "away_goals": 0
+    },
+    {
+      "league": "Liga Portugal",
+      "home_team": "Maritimo",
+      "away_team": "CD Nacional",
+      "kickoff": "2026-11-27T20:15:00+00:00",
+      "home_goals": 1,
+      "away_goals": 2
+    },
+    {
+      "league": "Denmark Superliga",
+      "home_team": "SønderjyskE",
+      "away_team": "Brondby",
+      "kickoff": "2026-11-27T18:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 1
+    },
+    {
+      "league": "Ligue 1",
+      "home_team": "Brest",
+      "away_team": "Paris",
+      "kickoff": "2026-11-27T19:45:00+00:00",
       "home_goals": 1,
       "away_goals": 0
     }

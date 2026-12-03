@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-02",
+  "generated_at": "2026-12-03T09:43:00.521742",
+  "results": [
+    {
+      "league": "La Liga",
+      "home_team": "R. Sociedad",
+      "away_team": "Real Madrid",
+      "kickoff": "2026-12-02T18:00:00+00:00",
+      "home_goals": 0,
+      "away_goals": 4
+    },
+    {
+      "league": "Premier League",
+      "home_team": "Chelsea",
+      "away_team": "Crystal Palace",
+      "kickoff": "2026-12-02T19:30:00+00:00",
+      "home_goals": 2,
+      "away_goals": 1
+    },
+    {
+      "league": "La Liga",
+      "home_team": "Barcelona",
+      "away_team": "Atlético",
+      "kickoff": "2026-12-02T20:30:00+00:00",
+      "home_goals": 2,
+      "away_goals": 1
+    },
+    {
+      "league": "Premier League",
+      "home_team": "Aston Villa",
+      "away_team": "Everton",
+      "kickoff": "2026-12-02T20:15:00+00:00",
+      "home_goals": 2,
+      "away_goals": 1
+    },
+    {
+      "league": "Premier League",
+      "home_team": "Bournemouth",
+      "away_team": "Brighton",
+      "kickoff": "2026-12-02T20:15:00+00:00",
+      "home_goals": 0,
+      "away_goals": 0
+    },
+    {
+      "league": "Premier League",
+      "home_team": "Liverpool",
+      "away_team": "Sunderland",
+      "kickoff": "2026-12-02T19:30:00+00:00",
+      "home_goals": 2,
+      "away_goals": 1
+    },
+    {
+      "league": "Premier League",
+      "home_team": "Man City",
+      "away_team": "Leeds",
+      "kickoff": "2026-12-02T19:30:00+00:00",
+      "home_goals": 2,
+      "away_goals": 0
+    },
+    {
+      "league": "Premier League",
+      "home_team": "Newcastle",
+      "away_team": "Man United",
+      "kickoff": "2026-12-02T20:15:00+00:00",
+      "home_goals": 2,
+      "away_goals": 1
+    },
+    {
+      "league": "Premier League",
+      "home_team": "Hull City",
+      "away_team": "Nott'm Forest",
+      "kickoff": "2026-12-02T19:30:00+00:00",
+      "home_goals": 1,
+      "away_goals": 1
+    },
+    {
+      "league": "Premier League",
+      "home_team": "Brentford",
+      "away_team": "Arsenal",
+      "kickoff": "2026-12-02T20:15:00+00:00",
+      "home_goals": 1,
+      "away_goals": 1
+    }
+  ]
+}

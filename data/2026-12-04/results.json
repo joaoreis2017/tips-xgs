@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-04",
+  "generated_at": "2026-12-05T16:44:59.987876",
+  "results": [
+    {
+      "league": "Eredivisie",
+      "home_team": "Telstar",
+      "away_team": "Groningen",
+      "kickoff": "2026-12-04T19:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 1
+    },
+    {
+      "league": "Norway Eliteserien",
+      "home_team": "Molde",
+      "away_team": "Viking",
+      "kickoff": "2026-12-04T18:00:00+00:00",
+      "home_goals": 3,
+      "away_goals": 5
+    },
+    {
+      "league": "Ukraine Premier League",
+      "home_team": "Shakhtar",
+      "away_team": "Kryvbas",
+      "kickoff": "2026-12-04T16:00:00+00:00",
+      "home_goals": 0,
+      "away_goals": 0
+    },
+    {
+      "league": "La Liga",
+      "home_team": "Alaves",
+      "away_team": "Espanyol",
+      "kickoff": "2026-12-04T20:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 2
+    },
+    {
+      "league": "Bundesliga",
+      "home_team": "Bayern M.",
+      "away_team": "Paderborn",
+      "kickoff": "2026-12-04T19:30:00+00:00",
+      "home_goals": 1,
+      "away_goals": 0
+    },
+    {
+      "league": "Ligue 1",
+      "home_team": "Toulouse",
+      "away_team": "PSG",
+      "kickoff": "2026-12-04T19:45:00+00:00",
+      "home_goals": 0,
+      "away_goals": 2
+    },
+    {
+      "league": "Liga Portugal",
+      "home_team": "Sporting",
+      "away_team": "Maritimo",
+      "kickoff": "2026-12-04T20:15:00+00:00",
+      "home_goals": 3,
+      "away_goals": 2
+    },
+    {
+      "league": "Serie A",
+      "home_team": "Bologna",
+      "away_team": "Roma",
+      "kickoff": "2026-12-04T19:45:00+00:00",
+      "home_goals": 1,
+      "away_goals": 0
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-01",
+  "generated_at": "2026-12-06T11:45:00.514468",
+  "results": [
+    {
+      "league": "Premier League",
+      "home_team": "Coventry",
+      "away_team": "Ipswich Town",
+      "kickoff": "2026-12-01T20:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 0
+    }
+  ]
+}

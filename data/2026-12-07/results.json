@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-07",
+  "generated_at": "2026-12-07T21:18:45.353277",
+  "results": [
+    {
+      "league": "Serie A",
+      "home_team": "Venice",
+      "away_team": "Sassuolo",
+      "kickoff": "2026-12-07T17:30:00+00:00",
+      "home_goals": 2,
+      "away_goals": 1
+    },
+    {
+      "league": "Argentina Liga Profesional",
+      "home_team": "Rosario C.",
+      "away_team": "Boca Juniors",
+      "kickoff": "2026-12-07T01:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 0
+    },
+    {
+      "league": "Denmark Superliga",
+      "home_team": "Viborg",
+      "away_team": "SønderjyskE",
+      "kickoff": "2026-12-07T18:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 0
+    },
+    {
+      "league": "Ukraine Premier League",
+      "home_team": "Veres",
+      "away_team": "Livyi Bereh",
+      "kickoff": "2026-12-07T11:00:00+00:00",
+      "home_goals": 3,
+      "away_goals": 2
+    },
+    {
+      "league": "Ukraine Premier League",
+      "home_team": "Zorya",
+      "away_team": "Kudrivka",
+      "kickoff": "2026-12-07T11:00:00+00:00",
+      "home_goals": 3,
+      "away_goals": 0
+    }
+  ]
+}

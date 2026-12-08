@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-08",
+  "generated_at": "2026-12-08T19:57:43.961792",
+  "results": [
+    {
+      "league": "Champions League",
+      "home_team": "Viking",
+      "away_team": "Feyenoord",
+      "kickoff": "2026-12-08T17:45:00+00:00",
+      "home_goals": 3,
+      "away_goals": 2
+    },
+    {
+      "league": "Champions League",
+      "home_team": "Villarreal",
+      "away_team": "Sabah",
+      "kickoff": "2026-12-08T17:45:00+00:00",
+      "home_goals": 4,
+      "away_goals": 2
+    }
+  ]
+}

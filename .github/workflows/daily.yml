@@ -1,26 +1,24 @@
 name: Daily xGScore + Betclic run
 
 on:
-  # RE-ENABLED (2026-11-27, explicitly requested): previously disabled
-  # because, without a Portuguese-exit proxy, Betclic 403s every
-  # request from this runner's datacenter IP (see
-  # config.AppConfig.betclic_proxy and browser.py's diagnostic logging)
-  # -- an earlier run silently PUSHED OVER a same-day local run's real
-  # 10/11-matched data with this workflow's own 0/12. Fixed by having
-  # this workflow explicitly pass `--skip-betclic` to `run` below
-  # (pipeline.run_daily's own skip_betclic param) instead of letting
-  # every Betclic request fail/retry for nothing -- so a scheduled run
-  # here only ever produces an *intentionally* odds-less snapshot
-  # (calibration/history still accumulates normally), never one that
-  # looks like it tried and failed. Meant to keep xGScore data/
-  # calibration flowing during a stretch without access to a
-  # Portuguese-IP machine (see README.md's "Opção A"/"Opção B" for the
-  # normal, odds-included way of running this) -- re-add
-  # BETCLIC_PROXY_SERVER/_USERNAME/_PASSWORD as repository secrets and
-  # drop `--skip-betclic` below to get real odds out of this workflow
-  # instead.
-  schedule:
-    - cron: "0 8 * * *"
+  # DISABLED AGAIN (2026-12-09, explicitly requested): the schedule
+  # below was turned on for a ~1 week stretch (2026-11-27 to
+  # 2026-12-07) without access to a local/Portuguese-IP machine, so
+  # xGScore data and calibration could keep accumulating via this
+  # workflow's own `--skip-betclic` run instead of going stale -- see
+  # pipeline.run_daily's skip_betclic docstring and this file's git
+  # history for the full story (including a real incident where it
+  # once silently overwrote a local run's real-odds data, fixed by the
+  # overwrite guard in pipeline.run_daily). Now back to running
+  # locally every day (a Portuguese IP never gets Betclic-blocked), so
+  # there is no reason for this to keep running unattended and
+  # producing odds-less snapshots that would just need re-running
+  # anyway. Re-enable the same way next time: uncomment `schedule:`
+  # below (no other change needed, --skip-betclic is still wired up).
+  # workflow_dispatch is kept so this can still be triggered manually.
+  #
+  # schedule:
+  #   - cron: "0 8 * * *"
   workflow_dispatch: {}
 
 permissions:

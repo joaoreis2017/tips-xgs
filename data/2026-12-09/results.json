@@ -1,0 +1,110 @@
+{
+  "date": "2026-12-09",
+  "generated_at": "2026-12-11T16:36:58.684233",
+  "results": [
+    {
+      "league": "Champions League",
+      "home_team": "LASK",
+      "away_team": "Fenerbahce",
+      "kickoff": "2026-12-09T20:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 2
+    },
+    {
+      "league": "Champions League",
+      "home_team": "Slovan B.",
+      "away_team": "Shakhtar",
+      "kickoff": "2026-12-09T17:45:00+00:00",
+      "home_goals": 0,
+      "away_goals": 3
+    },
+    {
+      "league": "Champions League",
+      "home_team": "PSV",
+      "away_team": "Atlético",
+      "kickoff": "2026-12-09T20:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 1
+    },
+    {
+      "league": "Champions League",
+      "home_team": "Lens",
+      "away_team": "Bodø-Glimt",
+      "kickoff": "2026-12-09T20:00:00+00:00",
+      "home_goals": 4,
+      "away_goals": 0
+    },
+    {
+      "league": "Ukraine Premier League",
+      "home_team": "Obolon",
+      "away_team": "Kryvbas",
+      "kickoff": "2026-12-09T11:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 0
+    },
+    {
+      "league": "Champions League",
+      "home_team": "Liverpool",
+      "away_team": "Porto",
+      "kickoff": "2026-12-09T20:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 2
+    },
+    {
+      "league": "Ukraine Premier League",
+      "home_team": "Kolos",
+      "away_team": "Polissya",
+      "kickoff": "2026-12-09T11:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 2
+    },
+    {
+      "league": "La Liga",
+      "home_team": "R. Vallecano",
+      "away_team": "Athletic",
+      "kickoff": "2026-12-09T19:00:00+00:00",
+      "home_goals": 0,
+      "away_goals": 5
+    },
+    {
+      "league": "Champions League",
+      "home_team": "Arsenal",
+      "away_team": "Real Madrid",
+      "kickoff": "2026-12-09T20:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 4
+    },
+    {
+      "league": "Champions League",
+      "home_team": "Borussia D.",
+      "away_team": "Inter",
+      "kickoff": "2026-12-09T20:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 1
+    },
+    {
+      "league": "Champions League",
+      "home_team": "Real Betis",
+      "away_team": "Como",
+      "kickoff": "2026-12-09T17:45:00+00:00",
+      "home_goals": 0,
+      "away_goals": 0
+    },
+    {
+      "league": "Champions League",
+      "home_team": "Stuttgart",
+      "away_team": "Lille",
+      "kickoff": "2026-12-09T20:00:00+00:00",
+      "home_goals": 0,
+      "away_goals": 1
+    },
+    {
+      "league": "Ukraine Premier League",
+      "home_team": "Metalist 1925",
+      "away_team": "Karpaty",
+      "kickoff": "2026-12-09T11:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 2
+    }
+  ]
+}

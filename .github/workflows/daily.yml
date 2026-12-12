@@ -1,0 +1,95 @@
+name: Daily xGScore + Betclic run
+
+on:
+  # DISABLED AGAIN (2026-12-09, explicitly requested): the schedule
+  # below was turned on for a ~1 week stretch (2026-11-27 to
+  # 2026-12-07) without access to a local/Portuguese-IP machine, so
+  # xGScore data and calibration could keep accumulating via this
+  # workflow's own `--skip-betclic` run instead of going stale -- see
+  # pipeline.run_daily's skip_betclic docstring and this file's git
+  # history for the full story (including a real incident where it
+  # once silently overwrote a local run's real-odds data, fixed by the
+  # overwrite guard in pipeline.run_daily). Now back to running
+  # locally every day (a Portuguese IP never gets Betclic-blocked), so
+  # there is no reason for this to keep running unattended and
+  # producing odds-less snapshots that would just need re-running
+  # anyway. Re-enable the same way next time: uncomment `schedule:`
+  # below (no other change needed, --skip-betclic is still wired up).
+  # workflow_dispatch is kept so this can still be triggered manually.
+  #
+  # schedule:
+  #   - cron: "0 8 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install -e .
+          playwright install --with-deps chromium
+
+      - name: Backfill results + update calibration
+        # Scrapes xgscore.results (not geo-blocked) for any day missing
+        # results.json and recomputes the calibration pages -- same as
+        # running `python -m tipsxgs calibrate` locally. Run before
+        # today's own pipeline so its value-bet computation sees
+        # whatever new history this just pulled in.
+        run: python -m tipsxgs calibrate -v
+
+      - name: Run daily pipeline
+        env:
+          # Betclic geo-blocks this runner's (non-Portuguese) datacenter
+          # IP -- confirmed via browser.py's diagnostic logging (a
+          # literal "Error 403 Forbidden" page). Routing just the
+          # Betclic browser session through a proxy with a Portuguese
+          # exit IP works around it -- see config.AppConfig.betclic_proxy.
+          # Add these as repository secrets (Settings -> Secrets and
+          # variables -> Actions) and drop --skip-betclic below once you
+          # have a proxy; until then this intentionally never attempts
+          # Betclic at all (see this workflow's own `on:` comment).
+          BETCLIC_PROXY_SERVER: ${{ secrets.BETCLIC_PROXY_SERVER }}
+          BETCLIC_PROXY_USERNAME: ${{ secrets.BETCLIC_PROXY_USERNAME }}
+          BETCLIC_PROXY_PASSWORD: ${{ secrets.BETCLIC_PROXY_PASSWORD }}
+        run: python scripts/run_daily.py --skip-betclic
+
+      - name: Commit updated data
+        run: |
+          git config user.name "tipsxgs-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet || git commit -m "data: daily xGScore/Betclic snapshot $(date -u +%Y-%m-%d)"
+          git push
+
+      - name: Upload dashboard artifact for Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: data
+
+  deploy:
+    needs: scrape
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

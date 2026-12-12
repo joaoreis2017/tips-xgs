@@ -1,0 +1,302 @@
+{
+  "date": "2026-11-28",
+  "generated_at": "2026-11-30T11:23:34.978492",
+  "results": [
+    {
+      "league": "Serie A",
+      "home_team": "Torino",
+      "away_team": "Lazio",
+      "kickoff": "2026-11-28T17:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 2
+    },
+    {
+      "league": "Liga Portugal",
+      "home_team": "Moreirense",
+      "away_team": "Santa Clara",
+      "kickoff": "2026-11-28T15:30:00+00:00",
+      "home_goals": 0,
+      "away_goals": 2
+    },
+    {
+      "league": "Premier League",
+      "home_team": "Ipswich Town",
+      "away_team": "Aston Villa",
+      "kickoff": "2026-11-28T17:30:00+00:00",
+      "home_goals": 2,
+      "away_goals": 2
+    },
+    {
+      "league": "Ukraine Premier League",
+      "home_team": "Obolon",
+      "away_team": "Zorya",
+      "kickoff": "2026-11-28T11:00:00+00:00",
+      "home_goals": 0,
+      "away_goals": 0
+    },
+    {
+      "league": "La Liga",
+      "home_team": "Malaga",
+      "away_team": "Athletic",
+      "kickoff": "2026-11-28T15:15:00+00:00",
+      "home_goals": 3,
+      "away_goals": 4
+    },
+    {
+      "league": "Liga Portugal",
+      "home_team": "Victoria G.",
+      "away_team": "Estrela",
+      "kickoff": "2026-11-28T20:30:00+00:00",
+      "home_goals": 1,
+      "away_goals": 1
+    },
+    {
+      "league": "Ligue 1",
+      "home_team": "Le Havre",
+      "away_team": "Strasbourg",
+      "kickoff": "2026-11-28T19:45:00+00:00",
+      "home_goals": 1,
+      "away_goals": 3
+    },
+    {
+      "league": "Ligue 1",
+      "home_team": "Angers",
+      "away_team": "Lens",
+      "kickoff": "2026-11-28T16:15:00+00:00",
+      "home_goals": 2,
+      "away_goals": 5
+    },
+    {
+      "league": "MLS",
+      "home_team": "Dynamo H.",
+      "away_team": "SJ Earthquakes",
+      "kickoff": "2026-11-28T19:30:00+00:00",
+      "home_goals": 3,
+      "away_goals": 2
+    },
+    {
+      "league": "Norway Eliteserien",
+      "home_team": "Rosenborg",
+      "away_team": "Molde",
+      "kickoff": "2026-11-28T17:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 1
+    },
+    {
+      "league": "Bundesliga",
+      "home_team": "Mainz",
+      "away_team": "Union",
+      "kickoff": "2026-11-28T14:30:00+00:00",
+      "home_goals": 2,
+      "away_goals": 1
+    },
+    {
+      "league": "Premier League",
+      "home_team": "Leeds",
+      "away_team": "Coventry",
+      "kickoff": "2026-11-28T15:00:00+00:00",
+      "home_goals": 3,
+      "away_goals": 0
+    },
+    {
+      "league": "Eredivisie",
+      "home_team": "Excelsior",
+      "away_team": "Telstar",
+      "kickoff": "2026-11-28T15:30:00+00:00",
+      "home_goals": 1,
+      "away_goals": 0
+    },
+    {
+      "league": "Liga Portugal",
+      "home_team": "Academico",
+      "away_team": "Alverca",
+      "kickoff": "2026-11-28T18:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 2
+    },
+    {
+      "league": "Bundesliga",
+      "home_team": "Stuttgart",
+      "away_team": "Eintracht",
+      "kickoff": "2026-11-28T17:30:00+00:00",
+      "home_goals": 2,
+      "away_goals": 2
+    },
+    {
+      "league": "La Liga",
+      "home_team": "Elche",
+      "away_team": "Atlético",
+      "kickoff": "2026-11-28T17:30:00+00:00",
+      "home_goals": 2,
+      "away_goals": 3
+    },
+    {
+      "league": "Liga Portugal",
+      "home_team": "Arouca",
+      "away_team": "Rio Ave",
+      "kickoff": "2026-11-28T15:30:00+00:00",
+      "home_goals": 0,
+      "away_goals": 0
+    },
+    {
+      "league": "La Liga",
+      "home_team": "Real Madrid",
+      "away_team": "Alaves",
+      "kickoff": "2026-11-28T20:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 2
+    },
+    {
+      "league": "Bundesliga",
+      "home_team": "Hamburg",
+      "away_team": "Bayern M.",
+      "kickoff": "2026-11-28T14:30:00+00:00",
+      "home_goals": 0,
+      "away_goals": 0
+    },
+    {
+      "league": "MLS",
+      "home_team": "Charlotte",
+      "away_team": "Chicago Fire",
+      "kickoff": "2026-11-28T17:30:00+00:00",
+      "home_goals": 2,
+      "away_goals": 1
+    },
+    {
+      "league": "Ukraine Premier League",
+      "home_team": "Dynamo K.",
+      "away_team": "Chornomorets",
+      "kickoff": "2026-11-28T11:00:00+00:00",
+      "home_goals": 0,
+      "away_goals": 2
+    },
+    {
+      "league": "Premier League",
+      "home_team": "Man United",
+      "away_team": "Brentford",
+      "kickoff": "2026-11-28T15:00:00+00:00",
+      "home_goals": 0,
+      "away_goals": 4
+    },
+    {
+      "league": "La Liga",
+      "home_team": "Real Betis",
+      "away_team": "R. Vallecano",
+      "kickoff": "2026-11-28T13:00:00+00:00",
+      "home_goals": 0,
+      "away_goals": 1
+    },
+    {
+      "league": "MLS",
+      "home_team": "Philadelphia",
+      "away_team": "Revolution",
+      "kickoff": "2026-11-28T21:30:00+00:00",
+      "home_goals": 1,
+      "away_goals": 0
+    },
+    {
+      "league": "Eredivisie",
+      "home_team": "Cambuur",
+      "away_team": "Sparta R.",
+      "kickoff": "2026-11-28T20:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 2
+    },
+    {
+      "league": "Bundesliga",
+      "home_team": "Koln",
+      "away_team": "Elversberg",
+      "kickoff": "2026-11-28T14:30:00+00:00",
+      "home_goals": 5,
+      "away_goals": 0
+    },
+    {
+      "league": "MLS",
+      "home_team": "Real Salt Lake",
+      "away_team": "Whitecaps",
+      "kickoff": "2026-11-28T03:30:00+00:00",
+      "home_goals": 0,
+      "away_goals": 1
+    },
+    {
+      "league": "Serie A",
+      "home_team": "Inter",
+      "away_team": "Genoa",
+      "kickoff": "2026-11-28T19:45:00+00:00",
+      "home_goals": 4,
+      "away_goals": 0
+    },
+    {
+      "league": "Norway Eliteserien",
+      "home_team": "Bodø-Glimt",
+      "away_team": "KFUM",
+      "kickoff": "2026-11-28T15:00:00+00:00",
+      "home_goals": 6,
+      "away_goals": 0
+    },
+    {
+      "league": "MLS",
+      "home_team": "Cincinnati",
+      "away_team": "Nashville SC",
+      "kickoff": "2026-11-28T23:30:00+00:00",
+      "home_goals": 1,
+      "away_goals": 0
+    },
+    {
+      "league": "Eredivisie",
+      "home_team": "PSV",
+      "away_team": "Go Ahead Eagles",
+      "kickoff": "2026-11-28T17:45:00+00:00",
+      "home_goals": 4,
+      "away_goals": 0
+    },
+    {
+      "league": "Ligue 1",
+      "home_team": "Nice",
+      "away_team": "Troyes",
+      "kickoff": "2026-11-28T19:45:00+00:00",
+      "home_goals": 4,
+      "away_goals": 1
+    },
+    {
+      "league": "Ligue 1",
+      "home_team": "Le Mans",
+      "away_team": "Lille",
+      "kickoff": "2026-11-28T19:45:00+00:00",
+      "home_goals": 2,
+      "away_goals": 1
+    },
+    {
+      "league": "Serie A",
+      "home_team": "Frosinone",
+      "away_team": "Parma",
+      "kickoff": "2026-11-28T14:00:00+00:00",
+      "home_goals": 3,
+      "away_goals": 0
+    },
+    {
+      "league": "Ligue 1",
+      "home_team": "PSG",
+      "away_team": "Lorient",
+      "kickoff": "2026-11-28T19:45:00+00:00",
+      "home_goals": 2,
+      "away_goals": 0
+    },
+    {
+      "league": "Bundesliga",
+      "home_team": "Paderborn",
+      "away_team": "Schalke",
+      "kickoff": "2026-11-28T14:30:00+00:00",
+      "home_goals": 8,
+      "away_goals": 1
+    },
+    {
+      "league": "MLS",
+      "home_team": "Columbus Crew",
+      "away_team": "Inter Miami",
+      "kickoff": "2026-11-28T01:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 0
+    }
+  ]
+}

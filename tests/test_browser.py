@@ -41,19 +41,22 @@ def fake_playwright(monkeypatch):
     return mock_chromium
 
 
+_STEALTH_LAUNCH_ARGS = ["--disable-blink-features=AutomationControlled"]
+
+
 def test_browser_session_passes_proxy_through_to_chromium_launch(fake_playwright):
     proxy = {"server": "http://pt-proxy.example.com:8080", "username": "u", "password": "p"}
     session = BrowserSession(proxy=proxy)
     session.__enter__()
 
-    fake_playwright.launch.assert_called_once_with(headless=True, proxy=proxy)
+    fake_playwright.launch.assert_called_once_with(headless=True, proxy=proxy, args=_STEALTH_LAUNCH_ARGS)
 
 
 def test_browser_session_defaults_to_no_proxy(fake_playwright):
     session = BrowserSession()
     session.__enter__()
 
-    fake_playwright.launch.assert_called_once_with(headless=True, proxy=None)
+    fake_playwright.launch.assert_called_once_with(headless=True, proxy=None, args=_STEALTH_LAUNCH_ARGS)
 
 
 # --- get_html_and_captured_json's click_selector (2026-11-19) -----------

@@ -38,6 +38,86 @@ def _looks_like_cloudflare_challenge(html: str) -> bool:
     return any(marker in html for marker in _CLOUDFLARE_CHALLENGE_MARKERS)
 
 
+# Real incident (2026-12-18, same day as the above): even after a human
+# manually solved the interactive challenge in a *visible* (non-headless)
+# window and pressed Enter to continue, the very next page load in that
+# same browser context showed the challenge again -- on every retry, on
+# every xgscore.io page tried (homepage, then /predictions/today too).
+# That rules out "one-time human verification" as the mechanism: Cloudflare
+# is fingerprinting the Playwright/CDP-driven browser itself (not deciding
+# "is a human present right now"), so solving the puzzle correctly doesn't
+# durably clear anything -- the automation signal is still there on the
+# next request regardless.
+#
+# This is a best-effort attempt to reduce the most common, well-documented
+# CDP/automation fingerprints (the same set covered by the popular
+# puppeteer-extra-plugin-stealth / playwright-stealth projects) directly
+# via an init script, rather than adding a new third-party dependency we
+# have no way to test here (no network access to xgscore.io from this
+# sandbox). No guarantee this clears a modern Cloudflare check -- if it
+# doesn't, _wait_out_cloudflare_challenge above is still the fallback.
+_STEALTH_INIT_SCRIPT = """
+() => {
+  // 1. The single most common check: navigator.webdriver is true only on
+  // an automated (CDP-controlled) browser. Real Chrome never sets this.
+  Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
+
+  // 2. Headless/automated Chrome has no window.chrome object at all (real
+  // Chrome always does, even with no extensions installed).
+  if (!window.chrome) {
+    window.chrome = { runtime: {} };
+  }
+
+  // 3. navigator.plugins/mimeTypes are empty arrays on a bare automated
+  // browser -- a real browser profile always has at least the built-in
+  // PDF viewer plugin. Faking a non-empty, plausible-looking list.
+  Object.defineProperty(navigator, 'plugins', {
+    get: () => [
+      { name: 'Chrome PDF Plugin', filename: 'internal-pdf-viewer' },
+      { name: 'Chrome PDF Viewer', filename: 'mhjfbmdgcfjbbpaeojofohoefgiehjai' },
+      { name: 'Native Client', filename: 'internal-nacl-plugin' },
+    ],
+  });
+
+  // 4. navigator.languages is often empty ([]) in an automated context
+  // even when a user_agent/locale was set -- real browsers always report
+  // at least one language.
+  Object.defineProperty(navigator, 'languages', { get: () => ['pt-PT', 'pt', 'en-US', 'en'] });
+
+  // 5. Permissions.query('notifications') behaves differently (throws, or
+  // reports "denied" oddly) in headless Chrome -- normalize it to the
+  // ordinary Notification.permission value real Chrome reports.
+  const originalQuery = window.navigator.permissions && window.navigator.permissions.query;
+  if (originalQuery) {
+    window.navigator.permissions.query = (parameters) => (
+      parameters && parameters.name === 'notifications'
+        ? Promise.resolve({ state: Notification.permission })
+        : originalQuery(parameters)
+    );
+  }
+
+  // 6. WebGL vendor/renderer strings from headless Chromium's software
+  // rasterizer ("Google Inc." / "SwiftShader") are a well-known
+  // fingerprinting tell -- report a plausible real-GPU string instead.
+  const getParameterProto = WebGLRenderingContext.prototype.getParameter;
+  WebGLRenderingContext.prototype.getParameter = function (parameter) {
+    if (parameter === 37445) return 'Intel Inc.';
+    if (parameter === 37446) return 'Intel Iris OpenGL Engine';
+    return getParameterProto.call(this, parameter);
+  };
+
+  // 7. Playwright/Selenium leave "cdc_"-prefixed or "__playwright"/
+  // "__pwInitScripts"-style marker properties on `document`/`window` in
+  // some driver versions -- strip anything matching that pattern.
+  for (const key of Object.keys(window)) {
+    if (/^(cdc_|__playwright|__pw_)/.test(key)) {
+      try { delete window[key]; } catch (e) { /* ignore */ }
+    }
+  }
+}
+"""
+
+
 class BrowserSession:
     """A single reusable headless-browser context.
 
@@ -70,9 +150,23 @@ class BrowserSession:
         from playwright.sync_api import sync_playwright
 
         self._playwright = sync_playwright().start()
-        self._browser = self._playwright.chromium.launch(headless=self.headless, proxy=self.proxy)
-        self._context = self._browser.new_context(user_agent=self.user_agent)
+        self._browser = self._playwright.chromium.launch(
+            headless=self.headless,
+            proxy=self.proxy,
+            # Chromium's own flag for the automation flag Cloudflare (and
+            # most anti-bot vendors) check for most directly -- see
+            # _STEALTH_INIT_SCRIPT's comment above for the rest.
+            args=["--disable-blink-features=AutomationControlled"],
+        )
+        self._context = self._browser.new_context(
+            user_agent=self.user_agent,
+            # A real, common desktop viewport -- headless Chromium's
+            # default (800x600) is itself a mild fingerprinting tell.
+            viewport={"width": 1920, "height": 1080},
+            locale="pt-PT",
+        )
         self._context.set_default_timeout(self.timeout_ms)
+        self._context.add_init_script(_STEALTH_INIT_SCRIPT)
         return self
 
     def __exit__(self, *exc):

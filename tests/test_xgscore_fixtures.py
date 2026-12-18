@@ -15,7 +15,7 @@ first to lock that in.
 from datetime import datetime, timezone
 
 from tipsxgs.config import load_config
-from tipsxgs.xgscore.fixtures import scrape_today_fixtures
+from tipsxgs.xgscore.fixtures import load_fixtures_from_html_file, scrape_today_fixtures
 
 GEO_BLOB = {"geo": "PT"}
 
@@ -217,3 +217,35 @@ class _FixedToday(datetime):
     @classmethod
     def now(cls, tz=None):
         return datetime(2026, 12, 18, 12, 0)
+
+
+# --- Manual workaround for xGScore's Cloudflare block (2026-12-18) -------
+#
+# Real incident: neither headless nor non-headless (nor solving the
+# interactive challenge by hand) reliably got past xgscore.io's Cloudflare
+# check. load_fixtures_from_html_file lets the user save a copy of
+# /predictions/today from their own everyday browser instead.
+
+
+def test_load_fixtures_from_html_file_parses_a_saved_predictions_page(tmp_path, monkeypatch):
+    monkeypatch.setattr("tipsxgs.xgscore.fixtures.datetime", _FixedToday)
+    saved = tmp_path / "predictions.html"
+    saved.write_text(PREDICTIONS_PAGE_HTML, encoding="utf-8")
+    cfg = load_config()
+
+    fixtures = load_fixtures_from_html_file(cfg, str(saved))
+
+    assert len(fixtures) == 2
+    assert {fx.slug for fx in fixtures} == {"frosinone-lazio", "benfica-porto"}
+
+
+def test_load_fixtures_from_html_file_warns_on_an_empty_result(tmp_path, caplog):
+    saved = tmp_path / "challenge.html"
+    saved.write_text("<html><title>Just a moment...</title></html>", encoding="utf-8")
+    cfg = load_config()
+
+    with caplog.at_level("WARNING"):
+        fixtures = load_fixtures_from_html_file(cfg, str(saved))
+
+    assert fixtures == []
+    assert any("No fixtures extracted from the saved HTML file" in r.message for r in caplog.records)

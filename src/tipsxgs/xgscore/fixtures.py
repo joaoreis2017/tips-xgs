@@ -222,6 +222,35 @@ def _fixtures_from_predictions_html(cfg: AppConfig, html: str) -> list[Fixture]:
     return fixtures
 
 
+def load_fixtures_from_html_file(cfg: AppConfig, path: str) -> list[Fixture]:
+    """Parse a locally-saved copy of xgscore.io/predictions/today (or
+    /tomorrow, /week) instead of scraping it live.
+
+    Manual workaround (added 2026-12-18) for xGScore's Cloudflare block on
+    Playwright/CDP-driven browsers, which neither headless nor non-headless
+    -- nor solving the interactive challenge by hand -- reliably gets past
+    (see browser.py's _STEALTH_INIT_SCRIPT comment for the full story).
+    The user's own everyday browser isn't automation-flagged the same way,
+    so when the live scrape comes back with 0 fixtures: open
+    https://xgscore.io/predictions/today in that browser, save the fully
+    rendered page (Ctrl+S, "Webpage, Complete", or copy the page source
+    after it's loaded) to a file, and pass that file's path here (``tipsxgs
+    run --fixtures-html <path>``) instead of re-running the live scrape.
+    """
+    with open(path, encoding="utf-8") as f:
+        html = f.read()
+    fixtures = _fixtures_from_predictions_html(cfg, html)
+    if not fixtures:
+        logger.warning(
+            "No fixtures extracted from the saved HTML file %s -- make sure it was saved "
+            "*after* the page fully loaded (xGScore's predictions page renders its fixture "
+            "list server-side, so a half-loaded save or a Cloudflare challenge page instead "
+            "of the real site would both come up empty here).",
+            path,
+        )
+    return fixtures
+
+
 def scrape_today_fixtures(cfg: AppConfig, session: BrowserSession | None = None) -> list[Fixture]:
     """Return every fixture listed for today on xGScore's homepage/fixtures
     page. Requires ``config.yaml``'s ``xgscore.fixtures`` section to be

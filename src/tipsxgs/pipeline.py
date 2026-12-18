@@ -15,7 +15,7 @@ from .models import MatchedGame
 from .report import render_dashboard, render_index, render_real_report
 from .storage import load_day, save_day
 from .valuebets import compute_all
-from .xgscore.fixtures import filter_today, scrape_today_fixtures
+from .xgscore.fixtures import filter_today, load_fixtures_from_html_file, scrape_today_fixtures
 from .xgscore.preview import scrape_previews
 
 logger = logging.getLogger(__name__)
@@ -83,9 +83,22 @@ def _betclic_coverable_markets(cfg: AppConfig) -> set[str]:
     return families
 
 
-def run_daily(cfg: AppConfig, day: date | None = None, skip_betclic: bool = False) -> list[MatchedGame]:
+def run_daily(
+    cfg: AppConfig,
+    day: date | None = None,
+    skip_betclic: bool = False,
+    fixtures_html_path: str | None = None,
+) -> list[MatchedGame]:
     """Run the whole pipeline for ``day`` (default: today) and write both
     the JSON snapshot and the HTML dashboard to ``cfg.data_dir``.
+
+    ``fixtures_html_path`` (added 2026-12-18, see
+    xgscore.fixtures.load_fixtures_from_html_file's own docstring): when
+    given, today's fixture list is parsed from that locally-saved HTML
+    file instead of scraping xgscore.io/predictions/today live -- the
+    manual workaround for its Cloudflare block on Playwright/CDP-driven
+    browsers. Everything downstream (preview/odds scraping, matching,
+    report rendering) is unaffected.
 
     ``skip_betclic`` (explicitly requested, 2026-11-27, for
     ``.github/workflows/daily.yml`` running unattended while away from a
@@ -130,8 +143,12 @@ def run_daily(cfg: AppConfig, day: date | None = None, skip_betclic: bool = Fals
             )
             return existing
 
-    logger.info("Scraping xGScore fixtures...")
-    fixtures = scrape_today_fixtures(cfg)
+    if fixtures_html_path:
+        logger.info("Loading xGScore fixtures from saved HTML file %s...", fixtures_html_path)
+        fixtures = load_fixtures_from_html_file(cfg, fixtures_html_path)
+    else:
+        logger.info("Scraping xGScore fixtures...")
+        fixtures = scrape_today_fixtures(cfg)
     fixtures = filter_today(fixtures, datetime.combine(today, datetime.min.time()))
     logger.info("Found %d fixtures for today", len(fixtures))
 

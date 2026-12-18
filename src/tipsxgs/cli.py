@@ -44,13 +44,28 @@ def cli() -> None:
     "Betclic outright -- see pipeline.run_daily's own docstring). Still scrapes xGScore and builds the "
     "dashboard, just with no odds/value bets.",
 )
+@click.option(
+    "--fixtures-html",
+    "fixtures_html_path",
+    default=None,
+    help="Path to a locally-saved copy of xgscore.io/predictions/today, used instead of scraping it live -- "
+    "the manual workaround for its Cloudflare block (see xgscore.fixtures.load_fixtures_from_html_file). "
+    "Use this when a plain 'tipsxgs run' logs '0 fixtures found': open the page in your own browser, save "
+    "it (Ctrl+S) once it's fully loaded, and pass that file's path here.",
+)
 @click.option("-v", "--verbose", is_flag=True, default=False)
-def run(config_path: str | None, date_str: str | None, skip_betclic: bool, verbose: bool) -> None:
+def run(
+    config_path: str | None,
+    date_str: str | None,
+    skip_betclic: bool,
+    fixtures_html_path: str | None,
+    verbose: bool,
+) -> None:
     """Scrape xGScore + Betclic and build today's (or DATE's) dashboard."""
     _setup_logging(verbose)
     cfg = load_config(config_path)
     day = datetime.strptime(date_str, "%Y-%m-%d").date() if date_str else date.today()
-    games = run_daily(cfg, day, skip_betclic=skip_betclic)
+    games = run_daily(cfg, day, skip_betclic=skip_betclic, fixtures_html_path=fixtures_html_path)
     click.echo(f"Done. {len(games)} game(s) processed for {day.isoformat()}.")
     click.echo(f"Dashboard: {cfg.reports_dir / day.isoformat() / 'index.html'}")
 

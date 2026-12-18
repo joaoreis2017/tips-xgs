@@ -141,3 +141,79 @@ def test_scrape_today_fixtures_retries_once_on_an_empty_result(monkeypatch):
 
     assert session.calls == 2
     assert len(fixtures) == 2
+
+
+# Trimmed from the real /predictions page capture (2026-12-18, after the
+# homepage started serving an unsolvable Cloudflare challenge -- see
+# config.yaml's xgscore.fixtures comment). Two fixtures, one of them
+# deliberately in "Jan" while `today` is in December, to lock in the
+# year-rollover handling in _fixtures_from_predictions_html.
+PREDICTIONS_PAGE_HTML = """
+<html><body>
+<xgs-category-forecast-fixture class="xgs-panel -padding_small -pure">
+  <div class="xgs-fixture xgs-category-forecast-fixture">
+    <div class="xgs-category-forecast-fixture_game flex-4">
+      <div class="pr-3 xgs-fixture_datetime -small">
+        <div class="text-muted"> Dec 18 </div>
+        <div class="text-muted"> 17:30 </div>
+      </div>
+      <span class="xgs-category-forecast-fixture_logos">
+        <img alt="Frosinone"><img alt="Lazio">
+      </span>
+      <a class="xgs-category-forecast-fixture_teams" href="/serie-a/frosinone-lazio/preview">
+        <span>Frosinone</span><span class="d-lg-none">&nbsp;-&nbsp;</span><span>Lazio</span>
+      </a>
+    </div>
+  </div>
+</xgs-category-forecast-fixture>
+<xgs-category-forecast-fixture class="xgs-panel -padding_small">
+  <div class="xgs-fixture xgs-category-forecast-fixture">
+    <div class="xgs-category-forecast-fixture_game flex-4">
+      <div class="pr-3 xgs-fixture_datetime -small">
+        <div class="text-muted"> Jan 3 </div>
+        <div class="text-muted"> 20:00 </div>
+      </div>
+      <span class="xgs-category-forecast-fixture_logos">
+        <img alt="Benfica"><img alt="Porto">
+      </span>
+      <a class="xgs-category-forecast-fixture_teams" href="/primeira-liga/benfica-porto/preview">
+        <span>Benfica</span><span class="d-lg-none">&nbsp;-&nbsp;</span><span>Porto</span>
+      </a>
+    </div>
+  </div>
+</xgs-category-forecast-fixture>
+</body></html>
+"""
+
+
+class PredictionsPageSession:
+    def get_html_and_captured_json(self, url, url_substring_filter=None, wait_ms=2000):
+        return PREDICTIONS_PAGE_HTML, []
+
+
+def test_scrape_today_fixtures_from_predictions_page(monkeypatch):
+    monkeypatch.setattr("tipsxgs.xgscore.fixtures.datetime", _FixedToday)
+    cfg = load_config()
+
+    fixtures = scrape_today_fixtures(cfg, session=PredictionsPageSession())
+
+    assert len(fixtures) == 2
+    by_slug = {fx.slug: fx for fx in fixtures}
+
+    lazio_game = by_slug["frosinone-lazio"]
+    assert lazio_game.league == "serie-a"
+    assert lazio_game.home_team == "Frosinone"
+    assert lazio_game.away_team == "Lazio"
+    assert lazio_game.kickoff == datetime(2026, 12, 18, 17, 30)
+    assert lazio_game.preview_url == "https://xgscore.io/serie-a/frosinone-lazio/preview"
+
+    # "Jan 3" parsed while `today` is in December belongs to next year.
+    porto_game = by_slug["benfica-porto"]
+    assert porto_game.league == "primeira-liga"
+    assert porto_game.kickoff == datetime(2027, 1, 3, 20, 0)
+
+
+class _FixedToday(datetime):
+    @classmethod
+    def now(cls, tz=None):
+        return datetime(2026, 12, 18, 12, 0)

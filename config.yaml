@@ -196,8 +196,24 @@ xgscore:
     # enough that day); xgscore.fixtures.scrape_today_fixtures also now
     # retries once (after a real pause) on an empty result, same
     # pattern already used for Betclic's own listing scrape.
-    url: "https://xgscore.io/"
-    wait_ms: 9000
+    #
+    # REPLACED (2026-12-18, same day): the homepage started serving an
+    # interactive Cloudflare "confirm you're not a robot" challenge that
+    # reappears on every retry -- even right after a human solves it in
+    # a visible (non-headless) browser window -- so it's blocking the
+    # automation itself, not doing a one-time human check. Confirmed via
+    # scripts/inspect_site.py --show that /predictions (same site, its
+    # own "Today"/"Tomorrow"/"Week" toggle) loads cleanly with no
+    # challenge at all, and is server-rendered (data present in the
+    # initial HTML, ng-server-context="ssr") -- no more XHR-timing
+    # flakiness either. xgscore.fixtures.scrape_today_fixtures now has a
+    # dedicated parser for this page's markup (team-name spans, split
+    # date/time text, league derived from the fixture's own preview URL
+    # instead of a page-wide JSON feed) -- json_list_path/fields below
+    # are kept only as the (now-dormant) fallback path for the old
+    # homepage shape, in case /predictions ever needs replacing too.
+    url: "https://xgscore.io/predictions/today"
+    wait_ms: 3000
 
     # "[?game]" rather than a bare "@": the page also fires two other,
     # unrelated small JSON responses ({"geo": "PT"} and a plain array of

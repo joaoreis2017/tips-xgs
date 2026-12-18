@@ -25,6 +25,7 @@ from datetime import datetime
 from urllib.parse import urljoin
 
 import jmespath
+from bs4 import BeautifulSoup
 from dateutil import parser as dateparser
 
 from ..browser import BrowserSession
@@ -34,15 +35,22 @@ from ..models import Fixture
 
 logger = logging.getLogger(__name__)
 
-# Real incident (2026-12-18): a run came back with 0 fixtures, same
-# flakiness already documented in config.yaml's xgscore.fixtures
-# comment since 2026-09-11 ("one run found 9 fixtures, the very next
-# run found 0 with an identical config") -- the homepage's "top value
-# bets" XHR widget doesn't always fire in time. Unlike
+# Real incident (2026-09-11 live runs, recurred 2026-12-18): the
+# homepage's "top value bets" XHR widget flaked (one run found 9
+# fixtures, the very next found 0 with an identical config). Unlike
 # betclic/odds.py's own listing scrape, nothing here ever gave a flaky
 # empty result a second chance -- see the retry added below, same
 # rationale/delay as that one.
 _FIXTURES_RETRY_DELAY_SECONDS = 30
+
+# Marker that's present in /predictions (today/tomorrow/week) page markup
+# but not in the old homepage's "top value bets" widget page -- used to
+# pick the right extraction path in _visit() below without needing a new
+# config.yaml flag.
+_PREDICTIONS_PAGE_MARKER = "xgs-category-forecast-fixture"
+
+_KICKOFF_DATE_RE = re.compile(r"^[A-Za-z]{3}\s+\d{1,2}$")
+_KICKOFF_TIME_RE = re.compile(r"^\d{1,2}:\d{2}$")
 
 
 def _slugify(text: str) -> str:
@@ -140,6 +148,80 @@ def _row_to_fixture(cfg: AppConfig, row: dict) -> Fixture | None:
     )
 
 
+def _fixtures_from_predictions_html(cfg: AppConfig, html: str) -> list[Fixture]:
+    """Real incident (2026-12-18): xgscore.io's homepage started serving an
+    interactive Cloudflare "confirm you're not a robot" challenge that
+    reappears on every retry, even inside the same browser context, right
+    after it's solved -- durable automation block, not a one-time human
+    check. /predictions (its "Today"/"Tomorrow"/"Week" toggle), by
+    contrast, loaded cleanly (confirmed via scripts/inspect_site.py
+    --show): no challenge, server-rendered markup (ng-server-context="ssr"),
+    so the data is present immediately -- no XHR-timing flakiness either.
+
+    This page's markup doesn't fit the generic CSS field-mapping model
+    (extract_by_selectors): team names are two of several sibling <span>s
+    under one <a> (home = first, away = last, with a separator span
+    between), kickoff date/time are two separate text nodes with no year,
+    and league isn't attached to each fixture row at all (only to a
+    separate header element shared by several rows) -- but IS embedded in
+    the fixture's own preview URL (e.g. "/serie-a/frosinone-lazio/preview"),
+    used here instead of needing to associate each row with whichever
+    header precedes it.
+    """
+    soup = BeautifulSoup(html, "lxml")
+    today = datetime.now()
+    fixtures: list[Fixture] = []
+
+    for el in soup.select(_PREDICTIONS_PAGE_MARKER):
+        anchor = el.select_one("a.xgs-category-forecast-fixture_teams")
+        if anchor is None:
+            continue
+        href = anchor.get("href")
+        if not href:
+            continue
+        spans = anchor.find_all("span", recursive=False)
+        if len(spans) < 2:
+            continue
+        home = spans[0].get_text(strip=True)
+        away = spans[-1].get_text(strip=True)
+        if not home or not away:
+            continue
+
+        parts = [p for p in str(href).strip("/").split("/") if p]
+        league = parts[0] if parts else "unknown"
+        slug = parts[1] if len(parts) >= 2 else _slugify(f"{home}-{away}")
+        preview_url = urljoin(cfg.xgscore.base_url, str(href))
+
+        kickoff = None
+        datetime_el = el.select_one(".xgs-fixture_datetime")
+        if datetime_el is not None:
+            pieces = [d.get_text(strip=True) for d in datetime_el.find_all("div")]
+            date_text = next((p for p in pieces if _KICKOFF_DATE_RE.match(p)), None)
+            time_text = next((p for p in pieces if _KICKOFF_TIME_RE.match(p)), None)
+            if date_text and time_text:
+                try:
+                    kickoff = dateparser.parse(f"{date_text} {today.year} {time_text}")
+                except (ValueError, OverflowError):
+                    kickoff = None
+                else:
+                    # A "Jan" fixture parsed while today is still in
+                    # December belongs to next year, not this one.
+                    if kickoff.month == 1 and today.month == 12:
+                        kickoff = kickoff.replace(year=today.year + 1)
+
+        fixtures.append(
+            Fixture(
+                slug=slug,
+                league=league,
+                home_team=home,
+                away_team=away,
+                kickoff=kickoff,
+                preview_url=preview_url,
+            )
+        )
+    return fixtures
+
+
 def scrape_today_fixtures(cfg: AppConfig, session: BrowserSession | None = None) -> list[Fixture]:
     """Return every fixture listed for today on xGScore's homepage/fixtures
     page. Requires ``config.yaml``'s ``xgscore.fixtures`` section to be
@@ -155,6 +237,10 @@ def scrape_today_fixtures(cfg: AppConfig, session: BrowserSession | None = None)
         html, blobs_captured = session.get_html_and_captured_json(
             url, wait_ms=page_cfg.wait_ms if page_cfg.wait_ms is not None else 2000
         )
+        if _PREDICTIONS_PAGE_MARKER in html:
+            fixtures = _fixtures_from_predictions_html(cfg, html)
+            if fixtures:
+                return fixtures
         blobs = blobs_captured + find_embedded_json(html, page_cfg.embedded_json_hints)
         fixtures = _fixtures_from_json(cfg, page_cfg, blobs)
         if not fixtures:

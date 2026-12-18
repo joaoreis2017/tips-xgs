@@ -363,6 +363,17 @@ def _site_section(raw: dict) -> SiteSection:
     )
 
 
+def _env_bool(name: str, default: bool) -> bool:
+    """Read a boolean env var override (unset/empty -- not even present as
+    an empty string -- keeps ``default``), case-insensitive, accepting the
+    usual "false"/"0"/"no"/"off" spellings as False and anything else
+    truthy-looking as True."""
+    raw = os.environ.get(name)
+    if raw is None or raw == "":
+        return default
+    return raw.strip().lower() not in {"false", "0", "no", "off"}
+
+
 def load_config(path: str | Path | None = None) -> AppConfig:
     cfg_path = Path(path) if path else DEFAULT_CONFIG_PATH
     with open(cfg_path, encoding="utf-8") as fh:
@@ -381,7 +392,18 @@ def load_config(path: str | Path | None = None) -> AppConfig:
         value_bet_threshold=float(raw.get("value_bet_threshold", 1.0)),
         min_match_confidence=float(raw.get("min_match_confidence", 80)),
         max_concurrent_previews=int(raw.get("max_concurrent_previews", 3)),
-        headless=bool(raw.get("headless", True)),
+        # Real incident (2026-12-18): xgscore.io started serving a
+        # Cloudflare "Just a moment..." bot challenge to headless
+        # Chromium specifically -- a non-headless run of the exact same
+        # scrape (scripts/inspect_site.py --show) sailed straight
+        # through (185KB real page, 3 JSON blobs) while headless got
+        # only the 45KB challenge page with nothing on it. TIPSXGS_HEADLESS
+        # (env var, same override pattern as BETCLIC_PROXY_* below) lets a
+        # local run force non-headless without committing a config.yaml
+        # change that would break CI/GitHub Actions (no display there,
+        # so non-headless would just fail outright) -- config.yaml's own
+        # `headless` stays the default when this isn't set.
+        headless=_env_bool("TIPSXGS_HEADLESS", bool(raw.get("headless", True))),
         user_agent=raw.get(
             "user_agent",
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "

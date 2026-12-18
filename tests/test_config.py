@@ -33,6 +33,30 @@ def test_betclic_proxy_read_from_environment_not_from_yaml(monkeypatch):
     }
 
 
+def test_tipsxgs_headless_env_var_unset_keeps_config_yaml_default(monkeypatch):
+    # Real incident (2026-12-18): xgscore.io started serving a
+    # Cloudflare bot challenge to headless Chromium specifically (a
+    # non-headless run of the same scrape sailed straight through) --
+    # but CI/GitHub Actions has no display, so headless must stay the
+    # default there (whatever config.yaml says) unless this env var is
+    # explicitly set for a local run.
+    monkeypatch.delenv("TIPSXGS_HEADLESS", raising=False)
+    cfg = load_config()
+    assert cfg.headless is True  # repo's own config.yaml default
+
+
+def test_tipsxgs_headless_env_var_overrides_config_yaml(monkeypatch):
+    monkeypatch.setenv("TIPSXGS_HEADLESS", "false")
+    cfg = load_config()
+    assert cfg.headless is False
+
+
+def test_tipsxgs_headless_env_var_true_spellings(monkeypatch):
+    for value in ("true", "1", "yes", "anything-else"):
+        monkeypatch.setenv("TIPSXGS_HEADLESS", value)
+        assert load_config().headless is True, value
+
+
 def test_real_rate_page_bands_default_to_the_backtested_middle_ground(tmp_path):
     # Explicitly requested (2026-11-18), after backtesting 5 days of
     # accumulated history: the "apostas por taxa real" page's own

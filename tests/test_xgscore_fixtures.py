@@ -113,3 +113,31 @@ def test_scrape_today_fixtures_against_real_xgscore_json_shape():
     assert newells.preview_url == (
         "https://xgscore.io/argentina-primera/newells-ob-velez-s/preview"
     )
+
+
+class FlakyThenGoodSession:
+    """Real incident (2026-12-18): a run came back with 0 fixtures, same
+    known flakiness documented in config.yaml's xgscore.fixtures section
+    since 2026-09-11 (the homepage's own XHR widget doesn't always fire
+    in time). scrape_today_fixtures must retry once on an empty result
+    instead of giving up after a single attempt."""
+
+    def __init__(self):
+        self.calls = 0
+
+    def get_html_and_captured_json(self, url, url_substring_filter=None, wait_ms=2000):
+        self.calls += 1
+        if self.calls == 1:
+            return "<html></html>", [GEO_BLOB, DATES_BLOB]  # decoys only, no bets blob
+        return "<html></html>", [GEO_BLOB, DATES_BLOB, BETS_BLOB]
+
+
+def test_scrape_today_fixtures_retries_once_on_an_empty_result(monkeypatch):
+    monkeypatch.setattr("tipsxgs.xgscore.fixtures.time.sleep", lambda s: None)
+    cfg = load_config()
+    session = FlakyThenGoodSession()
+
+    fixtures = scrape_today_fixtures(cfg, session=session)
+
+    assert session.calls == 2
+    assert len(fixtures) == 2

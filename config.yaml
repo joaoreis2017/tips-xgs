@@ -188,13 +188,16 @@ xgscore:
     # `url` at that instead -- the field mappings below should carry over
     # unchanged since they're relative to one `game` object either way.
     #
-    # KNOWN ISSUE (2026-09-11 live runs): flaky -- one run found 9
-    # fixtures, the very next run found 0 with an identical config, most
-    # likely because the "top value bets" widget's XHR doesn't always
-    # fire within BrowserSession's default 2000ms wait. Bumped below;
-    # raise further if a run still comes back with 0 fixtures.
+    # KNOWN ISSUE (2026-09-11 live runs, recurred 2026-12-18): flaky --
+    # one run found 9 fixtures, the very next run found 0 with an
+    # identical config, most likely because the "top value bets"
+    # widget's XHR doesn't always fire within BrowserSession's wait.
+    # Bumped further after the 2026-12-18 recurrence (6000 wasn't
+    # enough that day); xgscore.fixtures.scrape_today_fixtures also now
+    # retries once (after a real pause) on an empty result, same
+    # pattern already used for Betclic's own listing scrape.
     url: "https://xgscore.io/"
-    wait_ms: 6000
+    wait_ms: 9000
 
     # "[?game]" rather than a bare "@": the page also fires two other,
     # unrelated small JSON responses ({"geo": "PT"} and a plain array of

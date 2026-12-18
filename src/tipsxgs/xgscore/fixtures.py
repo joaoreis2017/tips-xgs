@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import logging
 import re
+import time
 from datetime import datetime
 from urllib.parse import urljoin
 
@@ -32,6 +33,16 @@ from ..extract import extract_by_selectors, find_embedded_json
 from ..models import Fixture
 
 logger = logging.getLogger(__name__)
+
+# Real incident (2026-12-18): a run came back with 0 fixtures, same
+# flakiness already documented in config.yaml's xgscore.fixtures
+# comment since 2026-09-11 ("one run found 9 fixtures, the very next
+# run found 0 with an identical config") -- the homepage's "top value
+# bets" XHR widget doesn't always fire in time. Unlike
+# betclic/odds.py's own listing scrape, nothing here ever gave a flaky
+# empty result a second chance -- see the retry added below, same
+# rationale/delay as that one.
+_FIXTURES_RETRY_DELAY_SECONDS = 30
 
 
 def _slugify(text: str) -> str:
@@ -140,24 +151,36 @@ def scrape_today_fixtures(cfg: AppConfig, session: BrowserSession | None = None)
     if not url:
         raise RuntimeError("xgscore.fixtures.url (or xgscore.base_url) is not set in config.yaml")
 
-    own_session = session is None
-    if own_session:
-        session = BrowserSession(headless=cfg.headless, user_agent=cfg.user_agent).__enter__()
-    try:
+    def _visit() -> list:
         html, blobs_captured = session.get_html_and_captured_json(
             url, wait_ms=page_cfg.wait_ms if page_cfg.wait_ms is not None else 2000
         )
         blobs = blobs_captured + find_embedded_json(html, page_cfg.embedded_json_hints)
-
         fixtures = _fixtures_from_json(cfg, page_cfg, blobs)
         if not fixtures:
             fixtures = _fixtures_from_css(cfg, page_cfg, html)
+        return fixtures
+
+    own_session = session is None
+    if own_session:
+        session = BrowserSession(headless=cfg.headless, user_agent=cfg.user_agent).__enter__()
+    try:
+        fixtures = _visit()
+        if not fixtures:
+            logger.warning(
+                "No fixtures extracted from %s -- retrying once after %ds "
+                "(known flakiness: the page's own XHR widget doesn't always fire in time).",
+                url,
+                _FIXTURES_RETRY_DELAY_SECONDS,
+            )
+            time.sleep(_FIXTURES_RETRY_DELAY_SECONDS)
+            fixtures = _visit()
 
         if not fixtures:
             logger.warning(
-                "No fixtures extracted from %s. config.yaml's xgscore.fixtures "
-                "section likely needs calibration -- see docs/CALIBRATION.md "
-                "and scripts/inspect_site.py.",
+                "Still no fixtures extracted from %s after retry. config.yaml's "
+                "xgscore.fixtures section likely needs calibration -- see "
+                "docs/CALIBRATION.md and scripts/inspect_site.py.",
                 url,
             )
         return fixtures

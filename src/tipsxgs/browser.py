@@ -17,6 +17,26 @@ from .extract import deep_parse_json_strings
 
 logger = logging.getLogger(__name__)
 
+# Real incident (2026-12-18): xgscore.io started serving a Cloudflare
+# bot-challenge page ("Just a moment... Performing security
+# verification") instead of the real site -- headless Chromium got a
+# silent, never-resolving challenge every time (confirmed: 0 JSON
+# blobs, a 45KB page with none of the real content); non-headless
+# sometimes sails straight through unattended, but sometimes shows an
+# interactive "confirm you're not a robot" widget that needs an actual
+# human click -- no amount of waiting resolves that one by itself.
+# These markers are straight from that captured challenge page's own
+# title/body text.
+_CLOUDFLARE_CHALLENGE_MARKERS = (
+    "Just a moment",
+    "Performing security verification",
+    "cf-chl-widget",
+)
+
+
+def _looks_like_cloudflare_challenge(html: str) -> bool:
+    return any(marker in html for marker in _CLOUDFLARE_CHALLENGE_MARKERS)
+
 
 class BrowserSession:
     """A single reusable headless-browser context.
@@ -71,6 +91,27 @@ class BrowserSession:
         finally:
             page.close()
 
+    def _wait_out_cloudflare_challenge(self, page, url: str, wait_ms: int) -> None:
+        """If ``page`` is currently showing a Cloudflare bot-challenge
+        page, give it a chance to clear -- headless has no human to
+        click anything, so just log and move on (it will almost
+        certainly extract nothing); non-headless pauses for a human to
+        solve it in the visible window before continuing. Called right
+        after the initial navigation wait, before any extraction."""
+        if not _looks_like_cloudflare_challenge(page.content()):
+            return
+        if self.headless:
+            logger.warning(
+                "%s is showing a Cloudflare bot-challenge page -- headless Chromium is "
+                "usually blocked outright here (see config.py's TIPSXGS_HEADLESS env var "
+                "to run non-headless instead). Continuing anyway; this will likely extract nothing.",
+                url,
+            )
+            return
+        logger.warning("%s is showing a Cloudflare challenge -- solve it in the browser window.", url)
+        input(f"  [{url}] resolve o desafio na janela do browser e carrega Enter aqui para continuar... ")
+        page.wait_for_timeout(wait_ms)
+
     def get_html(self, url: str, wait_selector: str | None = None, wait_ms: int = 1500) -> str:
         """Navigate to ``url`` and return the fully rendered HTML.
 
@@ -93,6 +134,7 @@ class BrowserSession:
                 page.wait_for_selector(wait_selector)
             else:
                 page.wait_for_timeout(wait_ms)
+            self._wait_out_cloudflare_challenge(page, url, wait_ms)
             return page.content()
 
     def _goto(self, page, url: str) -> None:
@@ -177,6 +219,7 @@ class BrowserSession:
             page.on("response", _on_response)
             self._goto(page, url)
             page.wait_for_timeout(wait_ms)
+            self._wait_out_cloudflare_challenge(page, url, wait_ms)
             if click_selector:
                 page.click(click_selector)
                 page.wait_for_timeout(click_wait_ms)

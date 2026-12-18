@@ -93,3 +93,56 @@ def test_get_html_and_captured_json_never_clicks_without_a_selector(fake_page):
     session.get_html_and_captured_json("https://example.com")
 
     mock_page.click.assert_not_called()
+
+
+# --- Cloudflare bot-challenge handling (2026-12-18) ----------------------
+#
+# Real incident: xgscore.io started serving a "Just a moment..."
+# Cloudflare challenge instead of the real site. Headless got it with
+# no way through (nothing to click); non-headless sometimes needs an
+# actual human click on an interactive "confirm you're not a robot"
+# widget -- see browser._wait_out_cloudflare_challenge.
+
+
+def _fake_session(fake_playwright, headless: bool, page_html: str):
+    session = BrowserSession(headless=headless)
+    session.__enter__()
+    mock_page = MagicMock()
+    mock_page.content.return_value = page_html
+    session._context = MagicMock()
+    session._context.new_page.return_value = mock_page
+    return session, mock_page
+
+
+def test_non_headless_pauses_for_a_human_on_a_cloudflare_challenge(fake_playwright, monkeypatch):
+    session, mock_page = _fake_session(
+        fake_playwright, headless=False, page_html="<title>Just a moment...</title>"
+    )
+    fake_input = MagicMock(return_value="")
+    monkeypatch.setattr("builtins.input", fake_input)
+
+    session.get_html_and_captured_json("https://xgscore.io/")
+
+    fake_input.assert_called_once()
+
+
+def test_headless_never_blocks_on_a_cloudflare_challenge(fake_playwright, monkeypatch):
+    session, mock_page = _fake_session(
+        fake_playwright, headless=True, page_html="<title>Just a moment...</title>"
+    )
+    fake_input = MagicMock(return_value="")
+    monkeypatch.setattr("builtins.input", fake_input)
+
+    session.get_html_and_captured_json("https://xgscore.io/")
+
+    fake_input.assert_not_called()
+
+
+def test_no_pause_when_the_page_is_not_a_challenge(fake_page, monkeypatch):
+    session, mock_page = fake_page
+    fake_input = MagicMock(return_value="")
+    monkeypatch.setattr("builtins.input", fake_input)
+
+    session.get_html_and_captured_json("https://example.com")
+
+    fake_input.assert_not_called()

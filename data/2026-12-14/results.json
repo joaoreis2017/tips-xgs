@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-14",
+  "generated_at": "2026-12-15T18:27:02.799678",
+  "results": [
+    {
+      "league": "Ukraine Premier League",
+      "home_team": "Karpaty",
+      "away_team": "Kryvbas",
+      "kickoff": "2026-12-14T16:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 2
+    },
+    {
+      "league": "La Liga",
+      "home_team": "Espanyol",
+      "away_team": "Celta",
+      "kickoff": "2026-12-14T20:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 1
+    },
+    {
+      "league": "Premier League",
+      "home_team": "Hull City",
+      "away_team": "Tottenham",
+      "kickoff": "2026-12-14T20:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 0
+    },
+    {
+      "league": "Ukraine Premier League",
+      "home_team": "Obolon",
+      "away_team": "Epitsentr",
+      "kickoff": "2026-12-14T11:10:00+00:00",
+      "home_goals": 3,
+      "away_goals": 1
+    },
+    {
+      "league": "Serie A",
+      "home_team": "Atalanta",
+      "away_team": "Genoa",
+      "kickoff": "2026-12-14T17:30:00+00:00",
+      "home_goals": 3,
+      "away_goals": 0
+    },
+    {
+      "league": "Serie A",
+      "home_team": "Juventus",
+      "away_team": "Monza",
+      "kickoff": "2026-12-14T19:45:00+00:00",
+      "home_goals": 1,
+      "away_goals": 2
+    },
+    {
+      "league": "Liga Portugal",
+      "home_team": "Benfica",
+      "away_team": "Braga",
+      "kickoff": "2026-12-14T20:15:00+00:00",
+      "home_goals": 3,
+      "away_goals": 2
+    }
+  ]
+}

@@ -1,0 +1,326 @@
+{
+  "date": "2026-12-13",
+  "generated_at": "2026-12-14T09:25:37.945001",
+  "results": [
+    {
+      "league": "Norway Eliteserien",
+      "home_team": "Fredrikstad",
+      "away_team": "Molde",
+      "kickoff": "2026-12-13T16:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 2
+    },
+    {
+      "league": "Premier League",
+      "home_team": "Coventry",
+      "away_team": "Aston Villa",
+      "kickoff": "2026-12-13T16:30:00+00:00",
+      "home_goals": 0,
+      "away_goals": 6
+    },
+    {
+      "league": "Eredivisie",
+      "home_team": "Willem II",
+      "away_team": "Den Haag",
+      "kickoff": "2026-12-13T13:30:00+00:00",
+      "home_goals": 0,
+      "away_goals": 0
+    },
+    {
+      "league": "MLS",
+      "home_team": "Whitecaps",
+      "away_team": "St. Louis City",
+      "kickoff": "2026-12-13T02:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 0
+    },
+    {
+      "league": "Liga Portugal",
+      "home_team": "Casa Pia",
+      "away_team": "CD Nacional",
+      "kickoff": "2026-12-13T15:30:00+00:00",
+      "home_goals": 0,
+      "away_goals": 1
+    },
+    {
+      "league": "Liga Portugal",
+      "home_team": "Porto",
+      "away_team": "Estrela",
+      "kickoff": "2026-12-13T20:30:00+00:00",
+      "home_goals": 3,
+      "away_goals": 2
+    },
+    {
+      "league": "Norway Eliteserien",
+      "home_team": "Sandefjord",
+      "away_team": "Vålerenga",
+      "kickoff": "2026-12-13T16:00:00+00:00",
+      "home_goals": 3,
+      "away_goals": 0
+    },
+    {
+      "league": "Ukraine Premier League",
+      "home_team": "Veres",
+      "away_team": "Metalist 1925",
+      "kickoff": "2026-12-13T11:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 0
+    },
+    {
+      "league": "Ligue 1",
+      "home_team": "Lyon",
+      "away_team": "Marseille",
+      "kickoff": "2026-12-13T19:45:00+00:00",
+      "home_goals": 1,
+      "away_goals": 2
+    },
+    {
+      "league": "Ligue 1",
+      "home_team": "Rennes",
+      "away_team": "Monaco",
+      "kickoff": "2026-12-13T16:15:00+00:00",
+      "home_goals": 4,
+      "away_goals": 2
+    },
+    {
+      "league": "Bundesliga",
+      "home_team": "Mainz",
+      "away_team": "Freiburg",
+      "kickoff": "2026-12-13T14:30:00+00:00",
+      "home_goals": 1,
+      "away_goals": 4
+    },
+    {
+      "league": "Norway Eliteserien",
+      "home_team": "Viking",
+      "away_team": "HamKam",
+      "kickoff": "2026-12-13T16:00:00+00:00",
+      "home_goals": 3,
+      "away_goals": 0
+    },
+    {
+      "league": "Bundesliga",
+      "home_team": "Werder",
+      "away_team": "Bayer",
+      "kickoff": "2026-12-13T18:30:00+00:00",
+      "home_goals": 0,
+      "away_goals": 3
+    },
+    {
+      "league": "Eredivisie",
+      "home_team": "Ajax",
+      "away_team": "Cambuur",
+      "kickoff": "2026-12-13T19:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 1
+    },
+    {
+      "league": "Eredivisie",
+      "home_team": "PSV",
+      "away_team": "Telstar",
+      "kickoff": "2026-12-13T11:15:00+00:00",
+      "home_goals": 4,
+      "away_goals": 1
+    },
+    {
+      "league": "Serie A",
+      "home_team": "Parma",
+      "away_team": "Fiorentina",
+      "kickoff": "2026-12-13T17:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 0
+    },
+    {
+      "league": "Premier League",
+      "home_team": "Brighton",
+      "away_team": "Everton",
+      "kickoff": "2026-12-13T14:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 1
+    },
+    {
+      "league": "Premier League",
+      "home_team": "Sunderland",
+      "away_team": "Nott'm Forest",
+      "kickoff": "2026-12-13T14:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 2
+    },
+    {
+      "league": "Ligue 1",
+      "home_team": "Lorient",
+      "away_team": "Lille",
+      "kickoff": "2026-12-13T14:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 0
+    },
+    {
+      "league": "La Liga",
+      "home_team": "Real Madrid",
+      "away_team": "Osasuna",
+      "kickoff": "2026-12-13T20:00:00+00:00",
+      "home_goals": 5,
+      "away_goals": 0
+    },
+    {
+      "league": "Eredivisie",
+      "home_team": "Groningen",
+      "away_team": "Feyenoord",
+      "kickoff": "2026-12-13T13:30:00+00:00",
+      "home_goals": 6,
+      "away_goals": 5
+    },
+    {
+      "league": "Premier League",
+      "home_team": "Crystal Palace",
+      "away_team": "Man United",
+      "kickoff": "2026-12-13T19:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 1
+    },
+    {
+      "league": "Liga Portugal",
+      "home_team": "Moreirense",
+      "away_team": "Famalicao",
+      "kickoff": "2026-12-13T15:30:00+00:00",
+      "home_goals": 2,
+      "away_goals": 2
+    },
+    {
+      "league": "Eredivisie",
+      "home_team": "AZ Alkmaar",
+      "away_team": "NEC",
+      "kickoff": "2026-12-13T15:45:00+00:00",
+      "home_goals": 0,
+      "away_goals": 1
+    },
+    {
+      "league": "La Liga",
+      "home_team": "Atlético",
+      "away_team": "Valencia",
+      "kickoff": "2026-12-13T13:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 2
+    },
+    {
+      "league": "La Liga",
+      "home_team": "R. Sociedad",
+      "away_team": "Getafe",
+      "kickoff": "2026-12-13T17:30:00+00:00",
+      "home_goals": 2,
+      "away_goals": 0
+    },
+    {
+      "league": "Premier League",
+      "home_team": "Arsenal",
+      "away_team": "Bournemouth",
+      "kickoff": "2026-12-13T14:00:00+00:00",
+      "home_goals": 4,
+      "away_goals": 1
+    },
+    {
+      "league": "Serie A",
+      "home_team": "Napoli",
+      "away_team": "Milan",
+      "kickoff": "2026-12-13T19:45:00+00:00",
+      "home_goals": 1,
+      "away_goals": 1
+    },
+    {
+      "league": "Serie A",
+      "home_team": "Inter",
+      "away_team": "Torino",
+      "kickoff": "2026-12-13T14:00:00+00:00",
+      "home_goals": 3,
+      "away_goals": 3
+    },
+    {
+      "league": "Ukraine Premier League",
+      "home_team": "Kolos",
+      "away_team": "Zorya",
+      "kickoff": "2026-12-13T11:00:00+00:00",
+      "home_goals": 0,
+      "away_goals": 2
+    },
+    {
+      "league": "La Liga",
+      "home_team": "La Coruña",
+      "away_team": "Athletic",
+      "kickoff": "2026-12-13T15:15:00+00:00",
+      "home_goals": 1,
+      "away_goals": 1
+    },
+    {
+      "league": "Liga Portugal",
+      "home_team": "Victoria G.",
+      "away_team": "Alverca",
+      "kickoff": "2026-12-13T18:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 1
+    },
+    {
+      "league": "Norway Eliteserien",
+      "home_team": "Brann",
+      "away_team": "Aalesund",
+      "kickoff": "2026-12-13T16:00:00+00:00",
+      "home_goals": 0,
+      "away_goals": 2
+    },
+    {
+      "league": "Norway Eliteserien",
+      "home_team": "Rosenborg",
+      "away_team": "KFUM",
+      "kickoff": "2026-12-13T16:00:00+00:00",
+      "home_goals": 5,
+      "away_goals": 1
+    },
+    {
+      "league": "Bundesliga",
+      "home_team": "Hoffenheim",
+      "away_team": "Bayern M.",
+      "kickoff": "2026-12-13T16:30:00+00:00",
+      "home_goals": 3,
+      "away_goals": 1
+    },
+    {
+      "league": "Norway Eliteserien",
+      "home_team": "Start",
+      "away_team": "Kristiansund",
+      "kickoff": "2026-12-13T16:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 3
+    },
+    {
+      "league": "Ukraine Premier League",
+      "home_team": "Polissya",
+      "away_team": "Chornomorets",
+      "kickoff": "2026-12-13T11:00:00+00:00",
+      "home_goals": 2,
+      "away_goals": 1
+    },
+    {
+      "league": "Norway Eliteserien",
+      "home_team": "Bodø-Glimt",
+      "away_team": "Sarpsborg 08",
+      "kickoff": "2026-12-13T16:00:00+00:00",
+      "home_goals": 1,
+      "away_goals": 0
+    },
+    {
+      "league": "Serie A",
+      "home_team": "Lazio",
+      "away_team": "Roma",
+      "kickoff": "2026-12-13T11:30:00+00:00",
+      "home_goals": 2,
+      "away_goals": 1
+    },
+    {
+      "league": "Norway Eliteserien",
+      "home_team": "Lillestrøm",
+      "away_team": "Tromsø",
+      "kickoff": "2026-12-13T16:00:00+00:00",
+      "home_goals": 0,
+      "away_goals": 3
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+inspect_out/
+
+# Contains a copy of real Chrome cookies/session data (see
+# scripts/start_chrome_debug.ps1) -- never commit this.
+.chrome-debug-profile/

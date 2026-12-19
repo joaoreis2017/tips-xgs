@@ -1,39 +1,55 @@
 <#
 .SYNOPSIS
-    Launches your real, everyday Chrome with remote debugging enabled, so
-    tipsxgs can attach to it (via TIPSXGS_CDP_ENDPOINT) instead of opening
-    a fresh, automation-flagged browser.
+    Launches a Chrome instance with remote debugging enabled, using a
+    *copy* of your real profile (cookies included), so tipsxgs can attach
+    to it (via TIPSXGS_CDP_ENDPOINT) and inherit the trust Cloudflare
+    already has in your real browsing history/cookies.
 
 .DESCRIPTION
-    Real incident (2026-12-18): xgscore.io's Cloudflare protection
+    Real incident (2026-12-18/19): xgscore.io's Cloudflare protection
     reappears on every retry for a fresh/automated Chrome -- headless or
-    not, with or without stealth patches, even after solving the
-    interactive challenge by hand. The one thing that *has* worked is the
-    user's own real Chrome profile, with years of ordinary (non-automated)
-    browsing history/cookies behind it.
+    not, with or without stealth patches. The one thing that has worked
+    is the user's own real Chrome profile, with years of ordinary
+    (non-automated) browsing history/cookies behind it.
 
-    This script closes nothing on its own: Chrome refuses to honour
-    --remote-debugging-port on a profile that's already running without
-    it, so you must close every other Chrome window FIRST (this script
-    checks and warns if any are still open), then it relaunches Chrome
-    using your normal default profile (NOT a separate/fresh one -- that
-    would lose the whole point: a fresh profile has no trust built up at
-    all) with the debug port open, and navigates straight to
-    xgscore.io/predictions/today so you can solve any Cloudflare
-    challenge once, right away.
+    A first version of this script tried to attach --remote-debugging-port
+    directly to the real, default profile -- Chrome silently refuses this
+    (a security hardening change: remote debugging only works against a
+    *non-default* --user-data-dir, no error, the port just never opens).
+    This version instead COPIES your real profile's cookie/session data
+    into a separate folder (.chrome-debug-profile/, gitignored, never
+    committed -- it contains real session cookies) and launches Chrome
+    against that copy with the debug port -- satisfying Chrome's
+    non-default-profile requirement while still carrying your real,
+    already-trusted cookies (including any Cloudflare clearance cookie).
+
+.PARAMETER Refresh
+    Re-copy your real profile's cookies into the debug profile even if
+    one already exists (use this if xgscore.io starts getting
+    re-challenged again and you've since solved it in your normal,
+    everyday Chrome -- that resets the clearance cookie there, not here,
+    until you refresh this copy).
 
 .NOTES
+    Close all Chrome windows before running this (needed either way: to
+    safely read the real profile's cookie files, and because Chrome
+    refuses a second instance of a profile that's still open elsewhere).
+
     Leave the Chrome window this opens running in the background. In a
     SEPARATE terminal, set TIPSXGS_CDP_ENDPOINT and run tipsxgs as usual:
 
         $env:TIPSXGS_CDP_ENDPOINT = "http://localhost:9222"
         python -m tipsxgs run -v
-
-    Using your everyday browser this way means tipsxgs can open/close
-    tabs in it while it runs -- expected, not a bug.
 #>
 
+param(
+    [switch]$Refresh
+)
+
 $DebugPort = 9222
+$RepoRoot = Split-Path -Parent $PSScriptRoot
+$DebugProfileDir = Join-Path $RepoRoot ".chrome-debug-profile"
+$RealProfileRoot = "$env:LocalAppData\Google\Chrome\User Data"
 
 $ChromeCandidates = @(
     "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
@@ -49,15 +65,30 @@ if (-not $ChromePath) {
 
 $AlreadyRunning = Get-Process -Name "chrome" -ErrorAction SilentlyContinue
 if ($AlreadyRunning) {
-    Write-Warning "O Chrome já está aberto. Tens de FECHAR todas as janelas do Chrome antes de continuar -- "
-    Write-Warning "caso contrário esta nova instância ignora a porta de debug e liga-se à que já está aberta sem ela."
-    Write-Host "Fecha o Chrome por completo (verifica também a bandeja de ícones, junto ao relógio) e corre este script outra vez."
+    Write-Warning "O Chrome já está aberto. Fecha TODAS as janelas do Chrome (verifica também a bandeja de ícones, junto ao relógio) e corre este script outra vez."
     exit 1
 }
 
-Write-Host "A abrir o Chrome (perfil normal) com depuração remota na porta $DebugPort..."
+$CookiesExist = (Test-Path (Join-Path $DebugProfileDir "Default\Cookies")) -or (Test-Path (Join-Path $DebugProfileDir "Default\Network\Cookies"))
+$NeedsCopy = $Refresh -or -not $CookiesExist
+if ($NeedsCopy) {
+    if (-not (Test-Path (Join-Path $RealProfileRoot "Default"))) {
+        Write-Error "Não encontrei o teu perfil real do Chrome em '$RealProfileRoot\Default'. Edita este script e define `$RealProfileRoot manualmente."
+        exit 1
+    }
+    Write-Host "A copiar o teu perfil real (cookies incluídos) para $DebugProfileDir ..."
+    New-Item -ItemType Directory -Force -Path $DebugProfileDir | Out-Null
+    Copy-Item -Path (Join-Path $RealProfileRoot "Default") -Destination $DebugProfileDir -Recurse -Force
+    Copy-Item -Path (Join-Path $RealProfileRoot "Local State") -Destination $DebugProfileDir -Force -ErrorAction SilentlyContinue
+    Write-Host "Cópia feita."
+} else {
+    Write-Host "Já existe uma cópia do perfil em $DebugProfileDir (usa -Refresh para a atualizar)."
+}
+
+Write-Host "A abrir o Chrome (perfil copiado) com depuração remota na porta $DebugPort..."
 Start-Process -FilePath $ChromePath -ArgumentList @(
     "--remote-debugging-port=$DebugPort",
+    "--user-data-dir=$DebugProfileDir",
     "https://xgscore.io/predictions/today"
 )
 

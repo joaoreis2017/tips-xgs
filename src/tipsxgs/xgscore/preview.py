@@ -79,7 +79,7 @@ def scrape_preview(cfg: AppConfig, fixture: Fixture, session: BrowserSession | N
 
     own_session = session is None
     if own_session:
-        session = BrowserSession(headless=cfg.headless, user_agent=cfg.user_agent).__enter__()
+        session = BrowserSession(headless=cfg.headless, user_agent=cfg.user_agent, cdp_endpoint=cfg.cdp_endpoint).__enter__()
     try:
         html, blobs_captured = session.get_html_and_captured_json(
             fixture.preview_url, wait_ms=page_cfg.wait_ms if page_cfg.wait_ms is not None else 2000
@@ -152,7 +152,7 @@ def scrape_previews(
 
     own_session = session is None
     if own_session:
-        session = BrowserSession(headless=cfg.headless, user_agent=cfg.user_agent).__enter__()
+        session = BrowserSession(headless=cfg.headless, user_agent=cfg.user_agent, cdp_endpoint=cfg.cdp_endpoint).__enter__()
     try:
         out = {}
         total = len(fixtures)

@@ -559,7 +559,10 @@ def scrape_today_odds(
         # session (xgscore/preview.py, xgscore/fixtures.py) deliberately
         # never gets this -- only Betclic has ever been geo-blocked.
         session = BrowserSession(
-            headless=cfg.headless, user_agent=cfg.user_agent, proxy=cfg.betclic_proxy
+            headless=cfg.headless,
+            user_agent=cfg.user_agent,
+            proxy=cfg.betclic_proxy,
+            cdp_endpoint=cfg.cdp_endpoint,
         ).__enter__()
     try:
         rows = _scrape_list(cfg, session)

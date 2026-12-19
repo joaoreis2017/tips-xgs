@@ -278,7 +278,7 @@ def scrape_today_fixtures(cfg: AppConfig, session: BrowserSession | None = None)
 
     own_session = session is None
     if own_session:
-        session = BrowserSession(headless=cfg.headless, user_agent=cfg.user_agent).__enter__()
+        session = BrowserSession(headless=cfg.headless, user_agent=cfg.user_agent, cdp_endpoint=cfg.cdp_endpoint).__enter__()
     try:
         fixtures = _visit()
         if not fixtures:

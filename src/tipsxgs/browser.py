@@ -134,6 +134,7 @@ class BrowserSession:
         user_agent: str | None = None,
         timeout_ms: int = 30_000,
         proxy: dict[str, str] | None = None,
+        cdp_endpoint: str | None = None,
     ):
         self.headless = headless
         self.user_agent = user_agent
@@ -142,14 +143,45 @@ class BrowserSession:
         # "username"/"password"} -- see config.AppConfig.betclic_proxy for
         # why/when this is set (geo-blocking workaround, Betclic only).
         self.proxy = proxy
+        # See config.AppConfig.cdp_endpoint's own comment for the full
+        # story: when set, attach to an already-running real Chrome (the
+        # user's own, years-aged, non-automated profile -- which gets past
+        # xgscore.io's Cloudflare check where a fresh Playwright-launched
+        # browser, headless or not, stealth-patched or not, does not)
+        # instead of launching our own fresh Chromium.
+        self.cdp_endpoint = cdp_endpoint
         self._playwright = None
         self._browser = None
         self._context = None
+        # True only when __enter__ reused an existing context from a
+        # CDP-attached real browser -- __exit__ must never close that
+        # context/browser (it's the user's actual Chrome, still in use
+        # for their own normal browsing; closing it would end their
+        # session entirely, not just this tool's).
+        self._owns_browser = True
 
     def __enter__(self) -> "BrowserSession":
         from playwright.sync_api import sync_playwright
 
         self._playwright = sync_playwright().start()
+
+        if self.cdp_endpoint:
+            self._browser = self._playwright.chromium.connect_over_cdp(self.cdp_endpoint)
+            if not self._browser.contexts:
+                raise RuntimeError(
+                    f"Connected to the real Chrome at {self.cdp_endpoint!r} over CDP, but it has no open "
+                    "browser context (no window/profile loaded) -- make sure Chrome was started with "
+                    "--remote-debugging-port and has at least one window open (see "
+                    "scripts/start_chrome_debug.ps1)."
+                )
+            # Reuse its one real, already-trusted context (cookies, profile,
+            # history) rather than creating a fresh one -- a new context on
+            # an attached browser would start with none of that trust.
+            self._context = self._browser.contexts[0]
+            self._context.set_default_timeout(self.timeout_ms)
+            self._owns_browser = False
+            return self
+
         self._browser = self._playwright.chromium.launch(
             headless=self.headless,
             proxy=self.proxy,
@@ -167,9 +199,16 @@ class BrowserSession:
         )
         self._context.set_default_timeout(self.timeout_ms)
         self._context.add_init_script(_STEALTH_INIT_SCRIPT)
+        self._owns_browser = True
         return self
 
     def __exit__(self, *exc):
+        if not self._owns_browser:
+            # CDP-attached real browser: only disconnect Playwright's own
+            # client, never close the context/browser itself.
+            if self._playwright:
+                self._playwright.stop()
+            return
         if self._context:
             self._context.close()
         if self._browser:

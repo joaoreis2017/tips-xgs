@@ -303,6 +303,20 @@ class AppConfig:
     betclic_proxy_server: str | None = None
     betclic_proxy_username: str | None = None
     betclic_proxy_password: str | None = None
+    # Real incident (2026-12-18): xgscore.io's Cloudflare protection
+    # reappears on every retry even for a human solving it by hand in a
+    # fresh/headless or non-headless Playwright-launched browser -- but
+    # the user's own everyday Chrome profile (years of real, non-
+    # automated history/cookies) passes through it fine. Same pattern as
+    # betclic_proxy_* above: env var only (TIPSXGS_CDP_ENDPOINT), never
+    # config.yaml, since this is a purely local, machine-specific setting
+    # (see scripts/start_chrome_debug.ps1). When set (e.g.
+    # "http://localhost:9222"), BrowserSession attaches to that
+    # already-running real Chrome via Playwright's chromium.connect_over_cdp()
+    # instead of launching its own fresh Chromium, and reuses its
+    # existing (real, trusted) browser context rather than creating a new
+    # one -- see browser.py's __enter__/__exit__.
+    cdp_endpoint: str | None = None
     raw: dict[str, Any] = field(default_factory=dict)
 
     @property
@@ -441,5 +455,6 @@ def load_config(path: str | Path | None = None) -> AppConfig:
         betclic_proxy_server=os.environ.get("BETCLIC_PROXY_SERVER") or None,
         betclic_proxy_username=os.environ.get("BETCLIC_PROXY_USERNAME") or None,
         betclic_proxy_password=os.environ.get("BETCLIC_PROXY_PASSWORD") or None,
+        cdp_endpoint=os.environ.get("TIPSXGS_CDP_ENDPOINT") or None,
         raw=raw,
     )

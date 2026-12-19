@@ -193,7 +193,7 @@ def scrape_results(cfg: AppConfig, day: date, session: BrowserSession | None = N
 
     own_session = session is None
     if own_session:
-        session = BrowserSession(headless=cfg.headless, user_agent=cfg.user_agent).__enter__()
+        session = BrowserSession(headless=cfg.headless, user_agent=cfg.user_agent, cdp_endpoint=cfg.cdp_endpoint).__enter__()
     try:
         results: list[MatchResult] = []
         for url in urls:

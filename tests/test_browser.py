@@ -149,3 +149,52 @@ def test_no_pause_when_the_page_is_not_a_challenge(fake_page, monkeypatch):
     session.get_html_and_captured_json("https://example.com")
 
     fake_input.assert_not_called()
+
+
+# --- Attaching to a real, already-running Chrome via CDP (2026-12-19) ----
+#
+# Real incident: neither headless nor non-headless, stealth-patched or
+# not, Playwright-launched Chromium got reliably past xgscore.io's
+# Cloudflare check -- but the user's own everyday Chrome profile does.
+# cdp_endpoint attaches to that real browser instead of launching a fresh
+# one, and must reuse its existing (real, trusted) context rather than
+# creating a new one, and must NEVER close that context/browser on exit
+# (it's the user's actual browser, not ours to close).
+
+
+def test_cdp_endpoint_attaches_instead_of_launching(fake_playwright):
+    mock_context = MagicMock()
+    mock_real_browser = MagicMock()
+    mock_real_browser.contexts = [mock_context]
+    fake_playwright.connect_over_cdp.return_value = mock_real_browser
+
+    session = BrowserSession(cdp_endpoint="http://localhost:9222")
+    session.__enter__()
+
+    fake_playwright.connect_over_cdp.assert_called_once_with("http://localhost:9222")
+    fake_playwright.launch.assert_not_called()
+    assert session._context is mock_context
+
+
+def test_cdp_endpoint_raises_without_an_existing_context(fake_playwright):
+    mock_real_browser = MagicMock()
+    mock_real_browser.contexts = []
+    fake_playwright.connect_over_cdp.return_value = mock_real_browser
+
+    session = BrowserSession(cdp_endpoint="http://localhost:9222")
+    with pytest.raises(RuntimeError, match="no open browser context"):
+        session.__enter__()
+
+
+def test_cdp_attached_browser_is_never_closed_on_exit(fake_playwright):
+    mock_context = MagicMock()
+    mock_real_browser = MagicMock()
+    mock_real_browser.contexts = [mock_context]
+    fake_playwright.connect_over_cdp.return_value = mock_real_browser
+
+    session = BrowserSession(cdp_endpoint="http://localhost:9222")
+    session.__enter__()
+    session.__exit__(None, None, None)
+
+    mock_context.close.assert_not_called()
+    mock_real_browser.close.assert_not_called()
